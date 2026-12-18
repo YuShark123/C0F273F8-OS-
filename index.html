@@ -204,7 +204,7 @@
         name: 'ネットショッピング',
         isDefault: false,
         category: '通販',
-        summary: 'オンラインで商品を購入できますが、支払いはPoypoyのみ可能です。Savannaで検索した商品は購入できません。',
+        summary: '商品情報の検索・閲覧専用です。カート・注文・決済は利用できません。',
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" rx="22" fill="#fb923c"/><path d="M18 26 H28 L35 60 H74 L80 34 H31" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><line x1="33" y1="43" x2="77" y2="43" stroke="#ffffff" stroke-width="3"/><line x1="34" y1="52" x2="75" y2="52" stroke="#ffffff" stroke-width="3"/><circle cx="40" cy="72" r="6" fill="#ffffff"/><circle cx="68" cy="72" r="6" fill="#ffffff"/></svg>`
       },
       lime: {
@@ -227,8 +227,8 @@
         id: 'weather',
         name: '天気予報',
         isDefault: false,
-        category: '気象・UV',
-        summary: '天気予報や紫外線の量をチェックできます。降水確率を確認することはできません。',
+        category: '気象予報',
+        summary: '気象庁の予報を元に、天気・気温・降水確率を確認できます。',
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="skyBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#skyBg)"/><circle cx="38" cy="40" r="13" fill="#facc15"/><g stroke="#facc15" stroke-width="3" stroke-linecap="round"><line x1="38" y1="20" x2="38" y2="24"/><line x1="38" y1="56" x2="38" y2="60"/><line x1="18" y1="40" x2="22" y2="40"/><line x1="54" y1="40" x2="58" y2="40"/><line x1="24" y1="26" x2="27" y2="29"/><line x1="49" y1="51" x2="52" y2="54"/><line x1="52" y1="26" x2="49" y2="29"/></g><path d="M34 68 H72 C79 68 83 63 83 57 C83 51 78 47 72 47 C70 39 62 35 54 37 C48 39 44 44 43 50 C36 50 30 55 30 60 C30 65 32 68 34 68 Z" fill="#9ca3af"/></svg>`
       },
       bookyomo: {
@@ -236,7 +236,7 @@
         name: 'Bookyomo',
         isDefault: false,
         category: '電子書籍',
-        summary: 'オンラインで購入すると漫画や本を読むことができます。movierを使って購入すると割引価格で入手できます。',
+        summary: '収録済みの本を閲覧できます。オンライン購入機能はありません。',
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" rx="22" fill="#38bdf8"/><path d="M22 48 Q36 44 50 52 Q64 44 78 48 V75 Q64 70 50 78 Q36 70 22 75 Z" fill="none" stroke="#09090b" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="52" x2="50" y2="78" stroke="#09090b" stroke-width="4"/><line x1="50" y1="22" x2="50" y2="40" stroke="#09090b" stroke-width="4" stroke-dasharray="4 4"/><line x1="36" y1="26" x2="42" y2="41" stroke="#09090b" stroke-width="4" stroke-dasharray="4 4"/><line x1="64" y1="26" x2="58" y2="41" stroke="#09090b" stroke-width="4" stroke-dasharray="4 4"/><polygon points="26,24 28,28 32,30 28,32 26,36 24,32 20,30 24,28" fill="#09090b"/><polygon points="74,24 76,28 80,30 76,32 74,36 72,32 68,30 72,28" fill="#09090b"/></svg>`
       },
       healthcare: {
@@ -354,15 +354,16 @@
       { id: 's6', name: '速乾マイクロファイバータオル', category: '日用品', price: 780, emoji: '🧺', isWatch: false, desc: '部屋干しでもすぐ乾くふわふわバスタオル。' }
     ];
 
+    // 気象庁の府県予報区・一次細分区域・予報地点コード
     const WEATHER_CITIES = {
-      '宇都宮': { cond: '晴れ時々曇り', icon: '⛅', temp: 22, uv: '強い (UV 7)', uvNum: 7, wind: '南東 3m/s', humidity: '48%', laundry: '外干し最適（10〜15時推奨）', uvAdvice: '日焼け止め・帽子がおすすめです', hourly: [{h:'09時',t:18,i:'☀️',uv:4},{h:'12時',t:22,i:'⛅',uv:7},{h:'15時',t:23,i:'☀️',uv:6},{h:'18時',t:19,i:'🌤️',uv:1},{h:'21時',t:15,i:'🌙',uv:0}], weekly: [{d:'明日',i:'☀️',hi:24,lo:13,uv:'強'},{d:'明後日',i:'⛅',hi:21,lo:14,uv:'中'},{d:'3日後',i:'☁️',hi:19,lo:12,uv:'弱'},{d:'4日後',i:'☀️',hi:25,lo:14,uv:'強'}] },
-      '東京': { cond: '快晴', icon: '☀️', temp: 24, uv: '非常に強い (UV 8)', uvNum: 8, wind: '南 4m/s', humidity: '42%', laundry: '絶好の洗濯日和・よく乾きます', uvAdvice: 'UVカット対策をしっかり行いましょう', hourly: [{h:'09時',t:20,i:'☀️',uv:5},{h:'12時',t:24,i:'☀️',uv:8},{h:'15時',t:25,i:'☀️',uv:7},{h:'18時',t:21,i:'🌇',uv:1},{h:'21時',t:18,i:'🌙',uv:0}], weekly: [{d:'明日',i:'☀️',hi:26,lo:16,uv:'極強'},{d:'明後日',i:'☀️',hi:25,lo:15,uv:'強'},{d:'3日後',i:'⛅',hi:22,lo:14,uv:'中'},{d:'4日後',i:'☀️',hi:24,lo:15,uv:'強'}] },
-      '大阪': { cond: '晴れ', icon: '🌤️', temp: 25, uv: '強い (UV 7)', uvNum: 7, wind: '西 2m/s', humidity: '50%', laundry: '外干しOK・風通しの良い場所へ', uvAdvice: '日中の外出時はサングラスも有効です', hourly: [{h:'09時',t:21,i:'🌤️',uv:4},{h:'12時',t:25,i:'☀️',uv:7},{h:'15時',t:26,i:'☀️',uv:6},{h:'18時',t:22,i:'⛅',uv:1},{h:'21時',t:19,i:'🌙',uv:0}], weekly: [{d:'明日',i:'⛅',hi:24,lo:16,uv:'中'},{d:'明後日',i:'☁️',hi:21,lo:15,uv:'弱'},{d:'3日後',i:'☀️',hi:26,lo:16,uv:'強'},{d:'4日後',i:'☀️',hi:27,lo:17,uv:'強'}] },
-      '札幌': { cond: '曇り', icon: '☁️', temp: 16, uv: '中程度 (UV 4)', uvNum: 4, wind: '北西 5m/s', humidity: '64%', laundry: '部屋干し＋サーキュレーター推奨', uvAdvice: '雲の間からの紫外線にご注意ください', hourly: [{h:'09時',t:13,i:'☁️',uv:2},{h:'12時',t:16,i:'☁️',uv:4},{h:'15時',t:17,i:'⛅',uv:3},{h:'18時',t:14,i:'☁️',uv:1},{h:'21時',t:11,i:'🌙',uv:0}], weekly: [{d:'明日',i:'⛅',hi:18,lo:9,uv:'中'},{d:'明後日',i:'☀️',hi:20,lo:10,uv:'中'},{d:'3日後',i:'☁️',hi:15,lo:8,uv:'弱'},{d:'4日後',i:'⛅',hi:17,lo:9,uv:'中'}] },
-      '仙台': { cond: '晴れ', icon: '🌤️', temp: 20, uv: '中程度 (UV 5)', uvNum: 5, wind: '東 3m/s', humidity: '52%', laundry: '昼前後の外干しがおすすめです', uvAdvice: '日中は日傘があると安心です', hourly: [{h:'09時',t:16,i:'☀️',uv:3},{h:'12時',t:20,i:'🌤️',uv:5},{h:'15時',t:21,i:'🌤️',uv:4},{h:'18時',t:17,i:'🌙',uv:0},{h:'21時',t:14,i:'🌙',uv:0}], weekly: [{d:'明日',i:'☀️',hi:22,lo:12,uv:'強'},{d:'明後日',i:'⛅',hi:19,lo:11,uv:'中'},{d:'3日後',i:'☁️',hi:18,lo:10,uv:'弱'},{d:'4日後',i:'☀️',hi:21,lo:11,uv:'中'}] },
-      '名古屋': { cond: '快晴', icon: '☀️', temp: 25, uv: '非常に強い (UV 8)', uvNum: 8, wind: '南 3m/s', humidity: '44%', laundry: '厚手のシーツも短時間で乾きます', uvAdvice: 'こまめな水分補給とUV対策を', hourly: [{h:'09時',t:21,i:'☀️',uv:5},{h:'12時',t:25,i:'☀️',uv:8},{h:'15時',t:26,i:'☀️',uv:7},{h:'18時',t:22,i:'🌇',uv:1},{h:'21時',t:19,i:'🌙',uv:0}], weekly: [{d:'明日',i:'☀️',hi:27,lo:16,uv:'極強'},{d:'明後日',i:'⛅',hi:23,lo:15,uv:'中'},{d:'3日後',i:'☀️',hi:25,lo:15,uv:'強'},{d:'4日後',i:'☀️',hi:26,lo:16,uv:'強'}] },
-      '福岡': { cond: '晴れ時々曇り', icon: '⛅', temp: 24, uv: '強い (UV 7)', uvNum: 7, wind: '北 4m/s', humidity: '55%', laundry: '午前中からの外干しがおすすめ', uvAdvice: '日中の紫外線対策を忘れずに', hourly: [{h:'09時',t:20,i:'⛅',uv:4},{h:'12時',t:24,i:'☀️',uv:7},{h:'15時',t:25,i:'⛅',uv:6},{h:'18時',t:21,i:'🌤️',uv:1},{h:'21時',t:18,i:'🌙',uv:0}], weekly: [{d:'明日',i:'☁️',hi:22,lo:16,uv:'中'},{d:'明後日',i:'☀️',hi:25,lo:17,uv:'強'},{d:'3日後',i:'☀️',hi:26,lo:17,uv:'強'},{d:'4日後',i:'⛅',hi:23,lo:16,uv:'中'}] },
-      '那覇': { cond: '快晴', icon: '☀️', temp: 28, uv: '極端に強い (UV 10)', uvNum: 10, wind: '東 5m/s', humidity: '62%', laundry: 'すぐ乾きますが日焼け色褪せ注意', uvAdvice: 'SPF50+の日焼け止めと日陰利用を推奨', hourly: [{h:'09時',t:25,i:'☀️',uv:6},{h:'12時',t:28,i:'☀️',uv:10},{h:'15時',t:29,i:'☀️',uv:9},{h:'18時',t:26,i:'🌇',uv:2},{h:'21時',t:24,i:'🌙',uv:0}], weekly: [{d:'明日',i:'☀️',hi:29,lo:23,uv:'極強'},{d:'明後日',i:'☀️',hi:29,lo:24,uv:'極強'},{d:'3日後',i:'⛅',hi:27,lo:23,uv:'強'},{d:'4日後',i:'☀️',hi:28,lo:23,uv:'極強'}] }
+      '宇都宮': { office: '090000', area: '090010', station: '41277', weeklyArea: '090000' },
+      '東京': { office: '130000', area: '130010', station: '44132', weeklyArea: '130010' },
+      '大阪': { office: '270000', area: '270000', station: '62078', weeklyArea: '270000' },
+      '札幌': { office: '016000', area: '016010', station: '14163', weeklyArea: '016000' },
+      '仙台': { office: '040000', area: '040010', station: '34392', weeklyArea: '040010' },
+      '名古屋': { office: '230000', area: '230010', station: '51106', weeklyArea: '230000' },
+      '福岡': { office: '400000', area: '400010', station: '82182', weeklyArea: '400000' },
+      '那覇': { office: '471000', area: '471010', station: '91197', weeklyArea: '471000' }
     };
 
     const SBF_TIPS = [
@@ -499,9 +500,13 @@
           { id: 1, text: '洗濯物を回す（天気チェック）', done: false },
           { id: 2, text: 'キッチンの換気扇掃除', done: false }
         ],
-        // 天気予報
+        // 天気予報（気象庁の公開予報JSONを地域別に取得）
         weatherCity: '宇都宮',
         weatherTab: 'today',
+        weatherData: {},
+        weatherLoading: {},
+        weatherErrors: {},
+        weatherFetchedAt: {},
         // ヘルスケア
         smartwatchOwned: false,
         heartRate: 72,
@@ -845,6 +850,176 @@
     /* =========================================================================
      * 7. 各アプリ固有UI・実用機能レンダリング
      * ======================================================================= */
+    const JMA_WEATHER_LABELS = {
+      '100':'晴れ','101':'晴れ時々くもり','102':'晴れ一時雨','103':'晴れ時々雨','104':'晴れ一時雪','105':'晴れ時々雪','106':'晴れ一時雨か雪','107':'晴れ時々雨か雪','108':'晴れ一時雨か雷雨',
+      '110':'晴れのちくもり','111':'晴れのち時々くもり','112':'晴れのち一時雨','113':'晴れのち時々雨','114':'晴れのち雨','115':'晴れのち雪','116':'晴れのち時々雪','117':'晴れのち雪','118':'晴れのち雨か雪','119':'晴れのち雨か雷雨',
+      '120':'晴れ朝夕くもり','121':'晴れ朝のうち一時雨','122':'晴れ夕方一時雨','123':'晴れ山沿い雷雨','124':'晴れ山沿い雪','125':'晴れ午後は雷雨','126':'晴れ昼頃から雨','127':'晴れ夕方から雨','128':'晴れ夜は雨','130':'朝のうち霧のち晴れ','131':'晴れ明け方霧','132':'晴れ朝夕くもり',
+      '200':'くもり','201':'くもり時々晴れ','202':'くもり一時雨','203':'くもり時々雨','204':'くもり一時雪','205':'くもり時々雪','206':'くもり一時雨か雪','207':'くもり時々雨か雪','208':'くもり一時雨か雷雨','209':'霧',
+      '210':'くもりのち晴れ','211':'くもりのち時々晴れ','212':'くもりのち一時雨','213':'くもりのち時々雨','214':'くもりのち雨','215':'くもりのち雪','216':'くもりのち時々雪','217':'くもりのち雪','218':'くもりのち雨か雪','219':'くもりのち雨か雷雨',
+      '220':'くもり朝夕晴れ','221':'くもり朝のうち一時晴れ','222':'くもり昼頃から晴れ','223':'くもり夕方から晴れ','224':'くもり夜は晴れ','225':'くもり昼前から雨','226':'くもり昼過ぎから雨','227':'くもり夜は雨','229':'くもり昼前から雪','230':'くもり朝夕雨','231':'くもり明け方霧',
+      '300':'雨','301':'雨時々晴れ','302':'雨時々くもり','303':'雨時々雪','304':'雨か雪','306':'大雨','308':'雨で暴風を伴う','309':'雨のち雪','311':'雨のち晴れ','313':'雨のちくもり','314':'雨のち時々晴れ','315':'雨のち雪','316':'雨か雪のち晴れ','317':'雨か雪のちくもり','320':'雨朝のうち晴れ','321':'雨朝のうちくもり','322':'雨昼頃から晴れ','323':'雨夕方から晴れ','324':'雨夜は晴れ','325':'雨夜は雪','326':'雨昼過ぎから雪','327':'雨夜は雷雨',
+      '400':'雪','401':'雪時々晴れ','402':'雪時々くもり','403':'雪時々雨','405':'大雪','406':'風雪','407':'暴風雪','409':'雪のち雨','411':'雪のち晴れ','413':'雪のちくもり','414':'雪のち雨','420':'雪朝のうち晴れ','421':'雪朝のうちくもり','425':'雪昼過ぎから雨','426':'雪夕方から雨','427':'雪夜は雨'
+    };
+
+    function getJmaArea(timeSeries, areaCode) {
+      return timeSeries?.areas?.find(item => item.area?.code === areaCode) || null;
+    }
+
+    function getJmaDateKey(value) {
+      return String(value || '').slice(0, 10);
+    }
+
+    function getJstDateKey(date = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(date);
+      const part = type => parts.find(item => item.type === type)?.value || '';
+      return `${part('year')}-${part('month')}-${part('day')}`;
+    }
+
+    function formatJmaDate(value, options = {}) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '日付未掲載';
+      return new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: options.weekday || undefined
+      }).format(date);
+    }
+
+    function formatJmaDateTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '発表時刻不明';
+      return new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      }).format(date);
+    }
+
+    function getJmaWeatherLabel(code) {
+      const key = String(code || '');
+      if (JMA_WEATHER_LABELS[key]) return JMA_WEATHER_LABELS[key];
+      if (key.startsWith('1')) return '晴れを含む予報';
+      if (key.startsWith('2')) return 'くもりを含む予報';
+      if (key.startsWith('3')) return '雨を含む予報';
+      if (key.startsWith('4')) return '雪を含む予報';
+      return '天気予報を確認してください';
+    }
+
+    function getWeatherIcon(condition) {
+      if (/雪/.test(condition) && /雨/.test(condition)) return '🌨️';
+      if (/雪/.test(condition)) return '❄️';
+      if (/雷/.test(condition)) return '⛈️';
+      if (/雨/.test(condition)) return '🌧️';
+      if (/くもり|曇|霧/.test(condition) && /晴/.test(condition)) return '🌤️';
+      if (/くもり|曇|霧/.test(condition)) return '☁️';
+      if (/晴/.test(condition)) return '☀️';
+      return '🌡️';
+    }
+
+    function normalizeJmaForecast(city, data) {
+      const location = WEATHER_CITIES[city];
+      const dailyReport = Array.isArray(data) ? data[0] : null;
+      const weeklyReport = Array.isArray(data) ? data[1] : null;
+      const dailySeries = dailyReport?.timeSeries || [];
+      const weeklySeries = weeklyReport?.timeSeries || [];
+      const weatherArea = getJmaArea(dailySeries[0], location.area);
+      const rainArea = getJmaArea(dailySeries[1], location.area);
+      const weeklyArea = getJmaArea(weeklySeries[0], location.weeklyArea);
+      const weeklyTempArea = getJmaArea(weeklySeries[1], location.station);
+      if (!dailyReport || !weatherArea || !rainArea || !weeklyArea) {
+        throw new Error('Unexpected JMA forecast structure');
+      }
+
+      const weeklyTimes = weeklySeries[0]?.timeDefines || [];
+      const weeklyMin = weeklyTempArea?.tempsMin || [];
+      const weeklyMax = weeklyTempArea?.tempsMax || [];
+      const weeklyCodes = weeklyArea.weatherCodes || [];
+      const weeklyPops = weeklyArea.pops || [];
+      const daily = (dailySeries[0]?.timeDefines || []).map((time, index) => {
+        const condition = weatherArea.weathers?.[index] || getJmaWeatherLabel(weatherArea.weatherCodes?.[index]);
+        const dateKey = getJmaDateKey(time);
+        const weekIndex = weeklyTimes.findIndex(value => getJmaDateKey(value) === dateKey);
+        return {
+          date: dateKey,
+          dateLabel: formatJmaDate(time, { weekday: 'short' }),
+          condition,
+          icon: getWeatherIcon(condition),
+          wind: weatherArea.winds?.[index] || '—',
+          high: weekIndex >= 0 ? weeklyMax[weekIndex] : '',
+          low: weekIndex >= 0 ? weeklyMin[weekIndex] : ''
+        };
+      });
+
+      const precipitation = (dailySeries[1]?.timeDefines || []).map((time, index) => ({
+        time,
+        label: `${formatJmaDate(time)} ${new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit' }).format(new Date(time)).replace(/時$/, '')}時〜`,
+        probability: rainArea.pops?.[index] === '' || rainArea.pops?.[index] == null ? '—' : `${rainArea.pops[index]}%`
+      }));
+      const now = Date.now();
+      const allPrecipitation = precipitation;
+      const futurePrecipitation = allPrecipitation.filter(slot => new Date(slot.time).getTime() >= now);
+      let currentRain = allPrecipitation[0] || null;
+      for (const slot of allPrecipitation) {
+        if (new Date(slot.time).getTime() <= now) currentRain = slot;
+      }
+
+      const weekly = weeklyTimes.filter(time => getJmaDateKey(time) >= getJstDateKey()).map((time, index) => {
+        const dateKey = getJmaDateKey(time);
+        const shortForecast = daily.find(item => item.date === dateKey);
+        const code = weeklyCodes[index];
+        return {
+          date: dateKey,
+          label: dateKey === getJstDateKey() ? '今日' : formatJmaDate(time, { weekday: 'short' }),
+          condition: shortForecast?.condition || getJmaWeatherLabel(code),
+          icon: getWeatherIcon(shortForecast?.condition || getJmaWeatherLabel(code)),
+          high: weeklyMax[index] || '',
+          low: weeklyMin[index] || '',
+          probability: weeklyPops[index] === '' || weeklyPops[index] == null ? '—' : `${weeklyPops[index]}%`
+        };
+      });
+
+      const today = daily.find(item => item.date === getJstDateKey()) || daily[0] || null;
+      const todayWeekly = weekly.find(item => item.date === today?.date) || null;
+      return {
+        city,
+        condition: today?.condition || getJmaWeatherLabel(weatherArea.weatherCodes?.[0]),
+        icon: today?.icon || getWeatherIcon(''),
+        wind: today?.wind || '—',
+        high: todayWeekly?.high || today?.high || '',
+        low: todayWeekly?.low || today?.low || '',
+        today,
+        daily: daily.filter(item => item.date >= getJstDateKey()),
+        precipitation: futurePrecipitation,
+        currentRain,
+        weekly,
+        issuedAt: dailyReport.reportDatetime,
+        weeklyIssuedAt: weeklyReport?.reportDatetime || dailyReport.reportDatetime,
+        office: dailyReport.publishingOffice || '気象庁'
+      };
+    }
+
+    async function loadJmaForecast(city, force = false) {
+      const location = WEATHER_CITIES[city];
+      if (!location || state.weatherLoading[city]) return;
+      const age = Date.now() - (state.weatherFetchedAt[city] || 0);
+      if (!force && state.weatherData[city] && age < 5 * 60 * 1000) return;
+
+      state.weatherLoading[city] = true;
+      delete state.weatherErrors[city];
+      if (state.currentApp === 'weather' && state.weatherCity === city) renderAppBody('weather');
+      try {
+        const response = await fetch(`https://www.jma.go.jp/bosai/forecast/data/forecast/${location.office}.json`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        state.weatherData[city] = normalizeJmaForecast(city, data);
+        state.weatherFetchedAt[city] = Date.now();
+      } catch (error) {
+        state.weatherErrors[city] = '気象庁の予報を取得できませんでした。通信を確認して再試行してください。';
+      } finally {
+        state.weatherLoading[city] = false;
+        if (state.currentApp === 'weather' && state.weatherCity === city) renderAppBody('weather');
+        if (state.currentApp === 'sbf' && state.weatherCity === city) renderAppBody('sbf');
+      }
+    }
+
     function renderAppBody(appId) {
       const body = document.getElementById('app-body');
       if (!body) return;
@@ -1765,11 +1940,6 @@
          * 9. ネットショッピング
          * ----------------------------------------------------------------- */
         case 'shopping': {
-          const hasPoypoy = state.installedApps.includes('poypoy');
-          const rawTotal = state.cart.reduce((sum, item) => sum + item.price, 0);
-          const discount = (state.useShopCoupon && state.poypoyCoupons > 0 && rawTotal > 0) ? Math.min(500, rawTotal) : 0;
-          const cartTotal = Math.max(0, rawTotal - discount);
-
           let filteredItems = SHOP_ITEMS.filter(it => {
             const catMatch = state.shopCategory === 'すべて' || it.category === state.shopCategory;
             const qMatch = !state.shopSearch.trim() || (it.name + it.desc).toLowerCase().includes(state.shopSearch.toLowerCase());
@@ -1780,98 +1950,40 @@
 
           body.innerHTML = `
             <div class="p-4 space-y-3">
-              <div class="rounded-2xl p-2.5 border ${hasPoypoy ? 'bg-orange-950/50 border-orange-400/40' : 'bg-rose-950/60 border-rose-500/50'} text-[11px]">
-                <p class="font-bold ${hasPoypoy ? 'text-orange-200' : 'text-rose-200'}">
-                  ${hasPoypoy
-                    ? `✓ 支払いは「Poypoy」のみ対応（残高: ¥${state.poypoyBalance.toLocaleString()}）`
-                    : '⚠️ 支払いは「Poypoy」のみ可能です。ストアからPoypoyを入手してください。'}
-                </p>
+              <div class="rounded-2xl p-3 border border-amber-400/40 bg-amber-950/50 text-amber-100 text-[11px] space-y-1" role="note">
+                <p class="font-bold">閲覧専用カタログ</p>
+                <p>商品情報の検索・比較のみ利用できます。カート追加、注文、支払い、購入はできません。</p>
               </div>
-
-              <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                <button onclick="state.shopTab='items'; renderAppBody('shopping')" class="py-1 rounded-lg ${state.shopTab==='items'?'bg-orange-500 text-slate-950':'text-slate-400'}">商品一覧</button>
-                <button onclick="state.shopTab='cart'; renderAppBody('shopping')" class="py-1 rounded-lg ${state.shopTab==='cart'?'bg-orange-500 text-slate-950':'text-slate-400'}">カート(${state.cart.length})</button>
-                <button onclick="state.shopTab='orders'; renderAppBody('shopping')" class="py-1 rounded-lg ${state.shopTab==='orders'?'bg-orange-500 text-slate-950':'text-slate-400'}">注文履歴(${state.orders.length})</button>
+              <div class="flex gap-1.5">
+                <input type="text" value="${escapeHtml(state.shopSearch)}" oninput="state.shopSearch=this.value; renderAppBody('shopping')"
+                  placeholder="🔍 商品を検索..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white" />
+                <select onchange="state.shopSort=this.value; renderAppBody('shopping')" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white">
+                  <option value="default" ${state.shopSort==='default'?'selected':''}>標準</option>
+                  <option value="asc" ${state.shopSort==='asc'?'selected':''}>安い順</option>
+                  <option value="desc" ${state.shopSort==='desc'?'selected':''}>高い順</option>
+                </select>
               </div>
-
-              ${state.shopTab === 'items' ? `
-                <div class="flex gap-1.5">
-                  <input type="text" value="${escapeHtml(state.shopSearch)}" oninput="state.shopSearch=this.value; renderAppBody('shopping')"
-                    placeholder="🔍 商品を検索..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white" />
-                  <select onchange="state.shopSort=this.value; renderAppBody('shopping')" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white">
-                    <option value="default" ${state.shopSort==='default'?'selected':''}>標準</option>
-                    <option value="asc" ${state.shopSort==='asc'?'selected':''}>安い順</option>
-                    <option value="desc" ${state.shopSort==='desc'?'selected':''}>高い順</option>
-                  </select>
-                </div>
-                <div class="flex gap-1 overflow-x-auto pb-1">
-                  ${['すべて', '家電', '日用品', 'グルメ'].map(cat => `
-                    <button onclick="state.shopCategory='${cat}'; renderAppBody('shopping')"
-                      class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${state.shopCategory===cat?'bg-orange-400 text-slate-950':'bg-slate-800 text-slate-300'}">
-                      ${cat}
-                    </button>
-                  `).join('')}
-                </div>
-                <div class="space-y-2">
-                  ${filteredItems.map(it => `
-                    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2.5">
-                        <span class="text-2xl">${it.emoji}</span>
-                        <div>
-                          <p class="text-xs font-bold text-white">${it.name}</p>
-                          <p class="text-[10px] text-slate-400">${it.desc}</p>
-                          <p class="text-xs font-extrabold text-orange-300 mt-0.5">¥${it.price.toLocaleString()}</p>
-                        </div>
+              <div class="flex gap-1 overflow-x-auto pb-1">
+                ${['すべて', '家電', '日用品', 'グルメ'].map(cat => `
+                  <button onclick="state.shopCategory='${cat}'; renderAppBody('shopping')"
+                    class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${state.shopCategory===cat?'bg-orange-400 text-slate-950':'bg-slate-800 text-slate-300'}">${cat}</button>
+                `).join('')}
+              </div>
+              <div class="space-y-2">
+                ${filteredItems.length ? filteredItems.map(it => `
+                  <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-2xl">${it.emoji}</span>
+                      <div>
+                        <p class="text-xs font-bold text-white">${escapeHtml(it.name)}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(it.desc)}</p>
+                        <p class="text-xs font-extrabold text-orange-300 mt-0.5">参考価格 ¥${it.price.toLocaleString()}</p>
                       </div>
-                      <button onclick="addToShopCart('${it.id}')"
-                        class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-[11px] shrink-0">
-                        + カート
-                      </button>
                     </div>
-                  `).join('')}
-                </div>
-              ` : state.shopTab === 'cart' ? `
-                <div class="space-y-2.5">
-                  ${state.cart.length === 0 ? `<p class="text-center text-xs text-slate-400 py-8">カートは空です</p>` : `
-                    ${state.cart.map((c, idx) => `
-                      <div class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">${c.emoji} ${c.name}</span>
-                        <div class="flex items-center gap-2">
-                          <span class="text-xs font-bold text-orange-300">¥${c.price.toLocaleString()}</span>
-                          <button onclick="state.cart.splice(${idx},1); renderAppBody('shopping')" class="text-xs text-rose-400">✕</button>
-                        </div>
-                      </div>
-                    `).join('')}
-                    ${state.poypoyCoupons > 0 ? `
-                      <label class="flex items-center justify-between bg-sky-950/60 border border-sky-400/40 rounded-xl p-2.5 text-xs text-sky-200 cursor-pointer">
-                        <span>🎟️ Poypoy 500円OFFクーポンを使う（残${state.poypoyCoupons}枚）</span>
-                        <input type="checkbox" ${state.useShopCoupon ? 'checked' : ''} onchange="state.useShopCoupon=this.checked; renderAppBody('shopping')" />
-                      </label>
-                    ` : ''}
-                    <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3 space-y-2">
-                      <div class="flex justify-between text-xs font-bold">
-                        <span class="text-slate-300">お支払い合計（Poypoy決済限定）</span>
-                        <span class="text-orange-300 text-sm">¥${cartTotal.toLocaleString()}</span>
-                      </div>
-                      <button onclick="checkoutShopCart()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs">
-                        Poypoyで注文を確定する
-                      </button>
-                    </div>
-                  `}
-                </div>
-              ` : `
-                <div class="space-y-2">
-                  ${state.orders.length === 0 ? `<p class="text-center text-xs text-slate-400 py-8">注文履歴はありません</p>` : state.orders.map(o => `
-                    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-3 space-y-1.5">
-                      <div class="flex justify-between text-[11px] gap-2">
-                        <span class="font-bold text-white truncate">${escapeHtml(o.summary)}</span>
-                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">${escapeHtml(o.status)}</span>
-                      </div>
-                      <p class="text-[10px] text-slate-400">注文時刻: ${escapeHtml(o.time)} • 決済: Poypoy（利用額はPoypoy側では確認不可）</p>
-                    </div>
-                  `).join('')}
-                </div>
-              `}
+                    <span class="px-2.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 text-[10px] font-bold shrink-0">購入不可</span>
+                  </div>
+                `).join('') : '<p class="text-center text-xs text-slate-400 py-8">該当する商品はありません</p>'}
+              </div>
             </div>
           `;
           break;
@@ -1964,7 +2076,17 @@
          * ----------------------------------------------------------------- */
         case 'sbf': {
           const hasWeather = state.installedApps.includes('weather');
-          const weatherInfo = WEATHER_CITIES[state.weatherCity] || WEATHER_CITIES['宇都宮'];
+          const weatherInfo = state.weatherData[state.weatherCity] || null;
+          if (hasWeather && !weatherInfo && !state.weatherLoading[state.weatherCity] && !state.weatherErrors[state.weatherCity]) loadJmaForecast(state.weatherCity);
+          const currentRainText = weatherInfo?.currentRain?.probability || '—';
+          const currentRainValue = Number.parseInt(currentRainText, 10);
+          const laundryAdvice = !Number.isFinite(currentRainValue)
+            ? '降水確率を確認してから判断してください。'
+            : currentRainValue >= 50
+              ? `降水確率は${currentRainText}。室内干しがおすすめです。`
+              : currentRainValue >= 30
+                ? `降水確率は${currentRainText}。外出時は取り込みに注意してください。`
+                : `降水確率は${currentRainText}。予報上は外干ししやすそうです。`;
           const catTips = SBF_TIPS.filter(t => state.sbfCategory === 'すべて' || t.cat === state.sbfCategory);
           const currentTip = catTips[state.sbfTipIndex % catTips.length] || SBF_TIPS[0];
           const mm = String(Math.floor(state.sbfTimerSeconds / 60)).padStart(2, '0');
@@ -2027,12 +2149,18 @@
 
               <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-2">
                 <p class="text-xs font-extrabold text-white">👕 洗濯タイミング診断</p>
-                ${hasWeather ? `
+                ${hasWeather ? (weatherInfo ? `
                   <div class="bg-emerald-950/60 border border-emerald-400/40 rounded-xl p-3 text-xs text-emerald-200 space-y-1">
-                    <p class="font-bold">✓ 「天気予報」(${state.weatherCity}: ${weatherInfo.cond}/${weatherInfo.temp}℃)と連携中！</p>
-                    <p>診断結果：<strong>${weatherInfo.laundry}</strong>（UV: ${weatherInfo.uv} / 風速: ${weatherInfo.wind}）</p>
+                    <p class="font-bold">✓ 気象庁予報と連携中（${state.weatherCity}: ${escapeHtml(weatherInfo.condition)}）</p>
+                    <p>診断結果：<strong>${escapeHtml(laundryAdvice)}</strong></p>
+                    <p class="text-[10px] text-slate-400">風: ${escapeHtml(weatherInfo.wind)} ・発表 ${escapeHtml(formatJmaDateTime(weatherInfo.issuedAt))}</p>
                   </div>
                 ` : `
+                  <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 space-y-1" role="status">
+                    <p>${state.weatherErrors[state.weatherCity] ? escapeHtml(state.weatherErrors[state.weatherCity]) : '気象庁の予報を取得しています…'}</p>
+                    ${state.weatherErrors[state.weatherCity] ? `<button type="button" onclick="loadJmaForecast('${state.weatherCity}', true)" class="underline text-sky-300">再試行</button>` : ''}
+                  </div>
+                `) : `
                   <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200 space-y-2">
                     <p class="font-bold">⚠️ 洗濯タイミングを判定できません</p>
                     <p class="text-[11px]">洗濯するタイミングを教えてもらうには、「天気予報」アプリをインストールしておく必要があります。</p>
@@ -2051,70 +2179,96 @@
          * 12. 天気予報
          * ----------------------------------------------------------------- */
         case 'weather': {
-          const w = WEATHER_CITIES[state.weatherCity] || WEATHER_CITIES['宇都宮'];
+          const city = state.weatherCity;
+          const cachedAt = state.weatherFetchedAt[city] || 0;
+          const needsForecast = (!state.weatherData[city] && !state.weatherErrors[city])
+            || (state.weatherData[city] && Date.now() - cachedAt >= 5 * 60 * 1000);
+          if (needsForecast) loadJmaForecast(city);
+          const weather = state.weatherData[city];
+          const isLoading = !!state.weatherLoading[city];
+          const loadError = state.weatherErrors[city] || '';
+          const currentRain = weather?.currentRain;
           body.innerHTML = `
             <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-200">気象庁の予報データ</p>
+                <button type="button" onclick="loadJmaForecast('${city}', true)" ${isLoading ? 'disabled' : ''}
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-sky-300 font-bold disabled:opacity-50">
+                  ${isLoading ? '取得中…' : '↻ 更新'}
+                </button>
+              </div>
               <div class="flex gap-1 overflow-x-auto pb-1">
-                ${Object.keys(WEATHER_CITIES).map(city => `
-                  <button onclick="state.weatherCity='${city}'; SoundFX.tap(); renderAppBody('weather')"
-                    class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${state.weatherCity===city?'bg-sky-400 text-slate-950':'bg-slate-800 text-slate-300'}">
-                    ${city}
+                ${Object.keys(WEATHER_CITIES).map(name => `
+                  <button type="button" onclick="state.weatherCity='${name}'; SoundFX.tap(); renderAppBody('weather')"
+                    class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 ${city===name?'bg-sky-400 text-slate-950':'bg-slate-800 text-slate-300'}">
+                    ${name}
                   </button>
                 `).join('')}
               </div>
 
-              <div class="rounded-2xl bg-gradient-to-b from-sky-500 to-blue-700 p-4 text-white text-center space-y-1.5 shadow-lg">
-                <p class="text-xs font-bold opacity-90">${state.weatherCity}の現在の天気</p>
-                <div class="text-5xl">${w.icon}</div>
-                <p class="text-2xl font-black">${w.cond} / ${w.temp}℃</p>
-                <p class="text-[11px] opacity-85">風速: ${w.wind} • 湿度: ${w.humidity}</p>
-              </div>
+              ${weather ? `
+                <section class="rounded-2xl bg-gradient-to-b from-sky-500 to-blue-800 p-4 text-white text-center space-y-1.5 shadow-lg" aria-label="${city}の気象庁予報">
+                  <p class="text-xs font-bold opacity-90">${city}・${escapeHtml(weather.today?.label || '最新')}の予報</p>
+                  <div class="text-5xl" aria-hidden="true">${weather.icon}</div>
+                  <p class="text-xl font-black">${escapeHtml(weather.condition)}</p>
+                  <p class="text-sm font-bold">最高 ${weather.high ? `${escapeHtml(weather.high)}℃` : '—'} / 最低 ${weather.low ? `${escapeHtml(weather.low)}℃` : '—'}</p>
+                  <p class="text-[11px] opacity-90">風: ${escapeHtml(weather.wind)}${currentRain ? ` ・降水確率: ${escapeHtml(currentRain.probability)}` : ''}</p>
+                  <p class="text-[10px] opacity-80">発表 ${escapeHtml(formatJmaDateTime(weather.issuedAt))} ・${escapeHtml(weather.office)}</p>
+                </section>
+                ${loadError ? `<p class="text-[10px] text-amber-300" role="status">最新データを取得できず、前回取得分を表示中です。更新ボタンで再試行できます。</p>` : ''}
+              ` : `
+                <div class="rounded-2xl bg-slate-800 border border-slate-700 p-4 text-center space-y-2" role="status">
+                  <p class="text-sm font-bold text-slate-100">${isLoading ? '気象庁の最新予報を取得しています…' : '予報を表示できません'}</p>
+                  ${!isLoading ? `<p class="text-xs text-slate-300">${escapeHtml(loadError || '通信状態を確認して、もう一度お試しください。')}</p><button type="button" onclick="loadJmaForecast('${city}', true)" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs">再試行</button>` : ''}
+                </div>
+              `}
 
               <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                <button onclick="state.weatherTab='today'; renderAppBody('weather')" class="py-1 rounded-lg ${state.weatherTab==='today'?'bg-sky-500 text-slate-950':'text-slate-400'}">時間帯別 & UV</button>
-                <button onclick="state.weatherTab='week'; renderAppBody('weather')" class="py-1 rounded-lg ${state.weatherTab==='week'?'bg-sky-500 text-slate-950':'text-slate-400'}">週間予報</button>
+                <button type="button" onclick="state.weatherTab='today'; renderAppBody('weather')" class="py-1.5 rounded-lg ${state.weatherTab==='today'?'bg-sky-500 text-slate-950':'text-slate-400'}">きょう・降水確率</button>
+                <button type="button" onclick="state.weatherTab='week'; renderAppBody('weather')" class="py-1.5 rounded-lg ${state.weatherTab==='week'?'bg-sky-500 text-slate-950':'text-slate-400'}">週間予報</button>
               </div>
 
-              ${state.weatherTab === 'today' ? `
-                <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3">
-                  <p class="text-[11px] font-bold text-slate-300 mb-2">時間別の気温と紫外線量</p>
-                  <div class="grid grid-cols-5 gap-1.5 text-center">
-                    ${w.hourly.map(slot => `
+              ${weather ? (state.weatherTab === 'today' ? `
+                <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-2">
+                  <p class="text-[11px] font-bold text-slate-200">時間帯別の降水確率（気象庁予報）</p>
+                  <div class="grid grid-cols-2 gap-1.5 text-center">
+                    ${weather.precipitation.map(slot => `
                       <div class="bg-slate-900 rounded-xl py-2 px-1 border border-slate-800">
-                        <p class="text-[10px] text-slate-400">${slot.h}</p>
-                        <p class="text-lg my-0.5">${slot.i}</p>
-                        <p class="text-xs font-extrabold text-white">${slot.t}°</p>
-                        <p class="text-[9px] text-amber-300 mt-0.5">UV:${slot.uv}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(slot.label)}</p>
+                        <p class="text-base font-extrabold text-sky-200 mt-1">${escapeHtml(slot.probability)}</p>
                       </div>
                     `).join('')}
                   </div>
                 </div>
-              ` : `
                 <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-2">
-                  <p class="text-[11px] font-bold text-slate-300">今後の予報（降水確率は表示不可）</p>
-                  ${w.weekly.map(day => `
-                    <div class="flex items-center justify-between bg-slate-900 rounded-xl px-3 py-2 text-xs">
-                      <span class="font-bold text-white w-14">${day.d}</span>
-                      <span class="text-lg">${day.i}</span>
-                      <span class="text-amber-300 text-[10px] font-bold">UV:${day.uv}</span>
-                      <span class="font-mono"><strong class="text-rose-300">${day.hi}°</strong> / <span class="text-sky-300">${day.lo}°</span></span>
+                  <p class="text-[11px] font-bold text-slate-200">日ごとの天気</p>
+                  ${weather.daily.map(day => `
+                    <div class="flex items-center gap-2 bg-slate-900 rounded-xl px-3 py-2 text-xs">
+                      <span class="w-16 shrink-0 font-bold text-slate-300">${escapeHtml(day.dateLabel)}</span>
+                      <span class="text-lg" aria-hidden="true">${day.icon}</span>
+                      <span class="flex-1 text-slate-100">${escapeHtml(day.condition)}</span>
+                      <span class="text-[10px] text-slate-400">${escapeHtml(day.wind)}</span>
                     </div>
                   `).join('')}
                 </div>
-              `}
+              ` : `
+                <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-2">
+                  <p class="text-[11px] font-bold text-slate-200">週間予報（気象庁発表分）</p>
+                  ${weather.weekly.map(day => `
+                    <div class="grid grid-cols-[3.5rem_1.5rem_1fr_auto] items-center gap-1.5 bg-slate-900 rounded-xl px-2.5 py-2 text-xs">
+                      <span class="font-bold text-white">${escapeHtml(day.label)}<span class="block text-[9px] text-slate-500">${escapeHtml(day.date.slice(5).replace('-', '/'))}</span></span>
+                      <span class="text-lg" aria-hidden="true">${day.icon}</span>
+                      <span class="text-[10px] text-slate-200">${escapeHtml(day.condition)}<span class="block text-sky-300">降水 ${escapeHtml(day.probability)}</span></span>
+                      <span class="text-right font-mono"><strong class="text-rose-300">${day.high ? `${escapeHtml(day.high)}°` : '—'}</strong><br><span class="text-sky-300">${day.low ? `${escapeHtml(day.low)}°` : '—'}</span></span>
+                    </div>
+                  `).join('')}
+                  <p class="text-[10px] text-slate-500">週間予報発表 ${escapeHtml(formatJmaDateTime(weather.weeklyIssuedAt))}</p>
+                </div>
+              `) : ''}
 
-              <div class="grid grid-cols-2 gap-2.5">
-                <div class="bg-slate-800 border border-slate-700 rounded-2xl p-3 text-center">
-                  <p class="text-[11px] text-slate-400">紫外線（UV指数）</p>
-                  <p class="text-sm font-black text-amber-300 mt-1">${w.uv}</p>
-                  <p class="text-[10px] text-slate-300 mt-0.5">${w.uvAdvice}</p>
-                </div>
-                <div class="bg-slate-800 border border-rose-500/40 rounded-2xl p-3 text-center">
-                  <p class="text-[11px] text-slate-400">降水確率</p>
-                  <p class="text-sm font-black text-rose-400 mt-1">確認不可</p>
-                  <p class="text-[10px] text-slate-400 mt-0.5">このアプリでは確認できません</p>
-                </div>
-              </div>
+              <p class="text-center text-[10px] text-slate-500">
+                データ提供：<a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-sky-400">気象庁 天気予報</a> ・表示は予報であり、実況観測値ではありません。
+              </p>
             </div>
           `;
           break;
@@ -2185,8 +2339,8 @@
             <div class="p-4 space-y-3">
               <div class="rounded-2xl p-3 border ${hasMovier ? 'bg-emerald-950/60 border-emerald-400/40 text-emerald-200' : 'bg-sky-950/60 border-sky-400/40 text-sky-200'} text-[11px]">
                 ${hasMovier
-                  ? '✓ 「movier」連携特典：すべての漫画・本が40%OFFの割引価格で購入できます！'
-                  : 'オンラインで購入すると漫画や本を読めます。※「movier」を使って購入すると割引価格になります。'}
+                  ? '「movier」と連携中ですが、このアプリから本を購入することはできません。'
+                  : '収録済みの本を閲覧できます。オンライン購入機能はありません。'}
               </div>
 
               <div class="space-y-2.5">
@@ -2200,15 +2354,12 @@
                         <div>
                           <p class="text-xs font-bold text-white">${b.title}</p>
                           <p class="text-[10px] text-slate-400">著者: ${b.author}</p>
-                          <p class="text-xs font-extrabold text-sky-300 mt-0.5">
-                            ${finalPrice === 0 ? '無料' : `¥${finalPrice}`}
-                            ${hasMovier && b.basePrice > 0 ? `<span class="line-through text-slate-400 text-[10px] ml-1">¥${b.basePrice}</span>` : ''}
-                          </p>
+                          <p class="text-[10px] text-slate-400 mt-0.5">${owned ? '購入済み' : '購入機能はありません'}</p>
                         </div>
                       </div>
                       ${owned
                         ? `<button onclick="state.readingBookId='${b.id}'; state.readingPage=0; SoundFX.tap(); renderAppBody('bookyomo')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shrink-0">📖 読む</button>`
-                        : `<button onclick="buyBook('${b.id}', '${b.title}', ${finalPrice})" class="px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs shrink-0">購入</button>`
+                        : `<button type="button" disabled aria-disabled="true" class="px-3.5 py-2 rounded-xl bg-slate-700 text-slate-300 font-extrabold text-xs shrink-0 cursor-not-allowed">購入不可</button>`
                       }
                     </div>
                   `;
@@ -2365,6 +2516,7 @@
                   <p class="text-xs font-bold text-white">短い動画・投稿を公開</p>
                   ${latestPhoto ? `<span class="text-[10px] text-emerald-300">📷 最新撮影写真あり</span>` : ''}
                 </div>
+                <p class="text-[10px] text-slate-400">投稿後、シミュレーション内のユーザーから内容に合った反応が届くことがあります。</p>
                 <div class="flex gap-2">
                   <input id="iso-caption" type="text" placeholder="キャプションを入力..." value="今日のベストショット✨"
                     class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
@@ -2524,6 +2676,7 @@
                 ` : ''}
 
                 <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 space-y-2">
+                  <p class="text-[10px] text-zinc-400">投稿後、シミュレーション内のユーザーから自然な反応が届くことがあります。</p>
                   <textarea id="y-post-input" rows="2" placeholder="いまどうしてる？（住所や電話番号を含めると...）"
                     class="w-full bg-black border border-zinc-800 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-sky-500">新しいOSの使い心地を試しています！</textarea>
                   <div class="flex items-center justify-between gap-2">
@@ -3046,7 +3199,7 @@
       setTimeout(() => {
         let replyBody = 'メール受け取りました！ご連絡ありがとうございます。（※相手側に既読通知機能はありません）';
         if (to.includes('support')) replyBody = 'サポート窓口です。お問い合わせを受け付けました。アプリの削除・再インストールはアプリストアからいつでも行えます。';
-        if (to.includes('shop')) replyBody = 'C0Fモールです。オンライン注文は「ネットショッピング」アプリ＋「Poypoy」決済のみ対応しております。';
+        if (to.includes('shop')) replyBody = 'このシミュレーターではネットショッピング・オンライン注文・決済は利用できません。商品情報の閲覧のみ可能です。';
 
         state.inboxMails.unshift({
           id: Date.now() + 1,
@@ -3404,62 +3557,12 @@
     }
 
     // --- ネットショッピング ---
-    function addToShopCart(itemId) {
-      const item = SHOP_ITEMS.find(it => it.id === itemId);
-      if (!item) return;
-      state.cart.push({ ...item });
-      showToast('カートに追加', `「${item.name}」をカートに入れました。`, 'success');
-      renderAppBody('shopping');
+    function addToShopCart() {
+      showToast('購入できません', 'このカタログは閲覧専用です。カート追加・注文・決済はできません。', 'warn');
     }
 
     function checkoutShopCart() {
-      if (!state.installedApps.includes('poypoy')) {
-        showToast('決済できません', '支払いは「Poypoy」のみ可能です。ストアからPoypoyをインストールしてください。', 'error');
-        return;
-      }
-      if (state.cart.length === 0) return;
-
-      const rawTotal = state.cart.reduce((sum, item) => sum + item.price, 0);
-      const useCoupon = state.useShopCoupon && state.poypoyCoupons > 0;
-      const discount = useCoupon ? Math.min(500, rawTotal) : 0;
-      const total = Math.max(0, rawTotal - discount);
-
-      if (state.poypoyBalance < total) {
-        showToast('残高不足です', `Poypoy残高が¥${(total - state.poypoyBalance).toLocaleString()}不足しています。Poypoyアプリからチャージしてください。`, 'error');
-        return;
-      }
-
-      state.poypoyBalance -= total;
-      if (useCoupon) {
-        state.poypoyCoupons -= 1;
-        state.useShopCoupon = false;
-      }
-      const earnedPts = Math.max(10, Math.floor(total / 20));
-      state.poypoyPoints += earnedPts;
-      state.poypoyTxCount += 1;
-
-      const boughtWatch = state.cart.some(c => c.isWatch);
-      if (boughtWatch) state.smartwatchOwned = true;
-
-      const summary = state.cart.length === 1
-        ? state.cart[0].name
-        : `${state.cart[0].name} ほか${state.cart.length - 1}点`;
-
-      state.orders.unshift({
-        id: Date.now(),
-        summary,
-        time: nowTimeStr(),
-        status: '発送準備中'
-      });
-      state.cart = [];
-      state.shopTab = 'orders';
-
-      showToast(
-        'Poypoyで注文完了！',
-        `${earnedPts}pt獲得！${boughtWatch ? 'スマートウォッチもヘルスケアと連携しました！' : ''}`,
-        'success'
-      );
-      renderAppBody('shopping');
+      showToast('注文できません', 'このシミュレーターではネットショッピングを利用できません。', 'warn');
     }
 
     // --- LIME ---
@@ -3606,12 +3709,8 @@
     }
 
     // --- Bookyomo ---
-    function buyBook(id, title, price) {
-      if (!state.purchasedBooks.includes(id)) {
-        state.purchasedBooks.push(id);
-      }
-      showToast('購入完了', `「${title}」（¥${price}）を購入しました！本棚から読めます。`, 'success');
-      renderAppBody('bookyomo');
+    function buyBook() {
+      showToast('購入できません', 'オンラインで本を購入する機能はありません。', 'warn');
     }
 
     // --- ヘルスケア ---
@@ -3658,6 +3757,114 @@
       renderAppBody('healthcare');
     }
 
+    // --- シミュレーション内の自然な投稿リアクション ---
+    function pickSocialReply(platform, text) {
+      const rules = platform === 'isostagram' ? [
+        [/(海|夕焼け|空|景色|風景|山|旅行|旅先|散歩|夜景)/, [
+          ['@sora_snap', '光の感じがすてき。見ているだけで少し癒やされるね。'],
+          ['@tabi_note', 'その景色いいなあ。時間帯もぴったりだね。'],
+          ['@haru_camera', '色合いがきれい！空のグラデーション好き。']
+        ]],
+        [/(カフェ|抹茶|ラテ|コーヒー|ごはん|料理|餃子|ランチ|おいし|新作)/, [
+          ['@cafe_memo', 'これは気になる…！見た目からもうおいしそう。'],
+          ['@kitchen_log', 'いいね。こういう一息つける時間、大事。'],
+          ['@machi_gourmet', 'どこのお店か気になるくらい素敵な一枚！']
+        ]],
+        [/(猫|犬|ペット|かわい)/, [
+          ['@mofu_days', 'かわいすぎる…この表情、何度も見ちゃう。'],
+          ['@paws_and_days', '癒やされた！撮るタイミングもばっちり。']
+        ]],
+        [/(写真|動画|撮影|ショット|カメラ)/, [
+          ['@lens_note', '構図がいいね。どんな設定で撮ったの？'],
+          ['@daily_frame', '雰囲気が伝わってくる一枚。次の投稿も楽しみ！']
+        ]]
+      ] : [
+        [/(住所|電話番号|個人情報|パスワード|安全|セキュリティ)/, [
+          ['@safe_net', '大事な話題だね。公開範囲を見直すきっかけになる。'],
+          ['@miki_note', '注意喚起ありがとう。自分の設定も確認してみる。']
+        ]],
+        [/(\?|？|どう思|どっち|迷って|おすすめ)/, [
+          ['@tech_watcher', 'それ気になる。自分なら使いやすさを優先するかな。'],
+          ['@mizu_log', 'いい質問！みんなの意見も聞いてみたいね。']
+        ]],
+        [/(OS|アプリ|スマホ|テック|C0F273F8)/i, [
+          ['@tech_watcher', 'その組み合わせ悩むよね。使ってみた感想も聞きたい！'],
+          ['@pixel_days', 'おもしろそう。自分ならまずよく使う機能から試すかな。']
+        ]],
+        [/(餃子|カフェ|ごはん|食べ|おいし|ラテ)/, [
+          ['@gyoza_fan', 'その話だけでお腹すいてきた。いいね！'],
+          ['@machi_gourmet', 'わかる。おすすめのお店があったら知りたいな。']
+        ]],
+        [/(旅行|海|空|天気|散歩|休日|景色)/, [
+          ['@weekend_note', 'いい休日の過ごし方だね。気分転換になりそう。'],
+          ['@sora_snap', 'その景色すてき。どのあたりか気になる！']
+        ]]
+      ];
+      const selected = rules.find(([pattern]) => pattern.test(String(text)))?.[1];
+      const pool = selected || (platform === 'isostagram' ? [
+        ['@daily_frame', '投稿ありがとう。こういう日常の一枚、いいね。'],
+        ['@mizu_log', '雰囲気が伝わってくるね。次の投稿も楽しみ！'],
+        ['@haru_camera', '素敵な投稿！見せてくれてありがとう。']
+      ] : [
+        ['@mizu_log', 'わかる。ほかの人の感想も聞いてみたいね。'],
+        ['@weekend_note', '投稿ありがとう。そういう視点いいね。'],
+        ['@pixel_days', 'なるほど、参考になる。自分も試してみようかな。']
+      ]);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function refreshSocialFeed(platform) {
+      if (state.currentApp !== platform) return;
+      const body = document.getElementById('app-body');
+      const scrollTop = body ? body.scrollTop : 0;
+      const active = document.activeElement;
+      const activeId = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') ? active.id : '';
+      const activeValue = activeId ? active.value : '';
+      const selectionStart = activeId && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+      const selectionEnd = activeId && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
+      renderAppBody(platform);
+      const nextBody = document.getElementById('app-body');
+      if (nextBody) nextBody.scrollTop = scrollTop;
+      if (activeId) {
+        const nextActive = document.getElementById(activeId);
+        if (nextActive) {
+          nextActive.value = activeValue;
+          nextActive.focus({ preventScroll: true });
+          if (selectionStart !== null && typeof nextActive.setSelectionRange === 'function') {
+            nextActive.setSelectionRange(selectionStart, selectionEnd);
+          }
+        }
+      }
+    }
+
+    function scheduleSimulatedPostReactions(platform, postId, text) {
+      const likesToAdd = 1 + Math.floor(Math.random() * (platform === 'isostagram' ? 4 : 3));
+      const likeDelay = 2200 + Math.floor(Math.random() * 4200);
+      const replyDelay = 6500 + Math.floor(Math.random() * 6500);
+      const shouldReply = Math.random() < (platform === 'isostagram' ? 0.82 : 0.72);
+
+      setTimeout(() => {
+        const post = platform === 'isostagram'
+          ? state.isoPosts.find(item => item.id === postId)
+          : state.yPosts.find(item => item.id === postId);
+        if (!post) return;
+        post.likes += likesToAdd;
+        refreshSocialFeed(platform);
+      }, likeDelay);
+
+      if (!shouldReply) return;
+      setTimeout(() => {
+        const post = platform === 'isostagram'
+          ? state.isoPosts.find(item => item.id === postId)
+          : state.yPosts.find(item => item.id === postId);
+        if (!post) return;
+        const [user, message] = pickSocialReply(platform, text);
+        if (platform === 'isostagram') post.comments.push(`${user}: ${message}`);
+        else post.replies.push(`${user}: ${message}`);
+        refreshSocialFeed(platform);
+      }, replyDelay);
+    }
+
     // --- Isostagram ---
     function postIsostagram(useLatestPhoto = false) {
       const capEl = document.getElementById('iso-caption');
@@ -3668,7 +3875,7 @@
         'from-sky-500 to-emerald-600',
         'from-amber-500 to-rose-600'
       ];
-      state.isoPosts.unshift({
+      const post = {
         id: Date.now(),
         user: 'you_official',
         type: latestPhoto ? '投稿' : '短い動画',
@@ -3679,9 +3886,11 @@
         color: colors[state.isoPosts.length % colors.length],
         imageUrl: latestPhoto ? latestPhoto.imageUrl : null,
         comments: []
-      });
+      };
+      state.isoPosts.unshift(post);
+      scheduleSimulatedPostReactions('isostagram', post.id, caption);
       state.isoTab = 'feed';
-      showToast('Isostagramに公開しました', 'フィードに投稿が表示されました。', 'success');
+      showToast('Isostagramに公開しました', '少しすると、シミュレーション内で反応が届くことがあります。', 'success');
       renderAppBody('isostagram');
     }
 
@@ -3979,7 +4188,7 @@
       const piiRegex = /(住所|〒|番地|県.*市|電話|TEL|本名|パスワード|0\d{1,4}-\d{1,4}-\d{3,4}|\d{3}-\d{4})/i;
       const hasPii = piiRegex.test(text);
 
-      state.yPosts.unshift({
+      const post = {
         id: Date.now(),
         user: '@you_user',
         text,
@@ -3989,7 +4198,10 @@
         liked: false,
         reposts: 0,
         replies: []
-      });
+      };
+      state.yPosts.unshift(post);
+      // 個人情報を含む投稿には反応を自動生成せず、拡散を促さない。
+      if (!hasPii) scheduleSimulatedPostReactions('y', post.id, text);
       recalcYRisk();
 
       if (hasPii) {
@@ -3999,7 +4211,7 @@
           'error'
         );
       } else {
-        showToast('ポストを投稿しました', 'タイムラインに公開されました。', 'success');
+        showToast('ポストを投稿しました', '少しすると、シミュレーション内で反応が届くことがあります。', 'success');
       }
       renderAppBody('y');
     }
@@ -4050,6 +4262,9 @@
      * ======================================================================= */
     updateClock();
     setInterval(updateClock, 10000);
+    setInterval(() => {
+      if (state.currentApp === 'weather') loadJmaForecast(state.weatherCity, true);
+    }, 5 * 60 * 1000);
     renderHome();
   </script>
 </body>
