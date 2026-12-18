@@ -228,7 +228,7 @@
         name: '天気予報',
         isDefault: false,
         category: '気象予報',
-        summary: '気象庁の予報を元に、天気・気温・降水確率を確認できます。',
+        summary: '気象庁の予報を元に、天気・気温・風を確認できます。',
         svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="skyBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#skyBg)"/><circle cx="38" cy="40" r="13" fill="#facc15"/><g stroke="#facc15" stroke-width="3" stroke-linecap="round"><line x1="38" y1="20" x2="38" y2="24"/><line x1="38" y1="56" x2="38" y2="60"/><line x1="18" y1="40" x2="22" y2="40"/><line x1="54" y1="40" x2="58" y2="40"/><line x1="24" y1="26" x2="27" y2="29"/><line x1="49" y1="51" x2="52" y2="54"/><line x1="52" y1="26" x2="49" y2="29"/></g><path d="M34 68 H72 C79 68 83 63 83 57 C83 51 78 47 72 47 C70 39 62 35 54 37 C48 39 44 44 43 50 C36 50 30 55 30 60 C30 65 32 68 34 68 Z" fill="#9ca3af"/></svg>`
       },
       bookyomo: {
@@ -2078,15 +2078,15 @@
           const hasWeather = state.installedApps.includes('weather');
           const weatherInfo = state.weatherData[state.weatherCity] || null;
           if (hasWeather && !weatherInfo && !state.weatherLoading[state.weatherCity] && !state.weatherErrors[state.weatherCity]) loadJmaForecast(state.weatherCity);
-          const currentRainText = weatherInfo?.currentRain?.probability || '—';
+          const currentRainText = weatherInfo?.currentRain?.probability || '';
           const currentRainValue = Number.parseInt(currentRainText, 10);
           const laundryAdvice = !Number.isFinite(currentRainValue)
-            ? '降水確率を確認してから判断してください。'
+            ? '天候予報を確認できないため、洗濯の判断は控えてください。'
             : currentRainValue >= 50
-              ? `降水確率は${currentRainText}。室内干しがおすすめです。`
+              ? '雨の可能性が高そうです。室内干しがおすすめです。'
               : currentRainValue >= 30
-                ? `降水確率は${currentRainText}。外出時は取り込みに注意してください。`
-                : `降水確率は${currentRainText}。予報上は外干ししやすそうです。`;
+                ? '天候の変化に注意し、取り込みやすい時間に外干ししてください。'
+                : '予報では雨の可能性は低めです。外干ししやすそうです。';
           const catTips = SBF_TIPS.filter(t => state.sbfCategory === 'すべて' || t.cat === state.sbfCategory);
           const currentTip = catTips[state.sbfTipIndex % catTips.length] || SBF_TIPS[0];
           const mm = String(Math.floor(state.sbfTimerSeconds / 60)).padStart(2, '0');
@@ -2187,7 +2187,6 @@
           const weather = state.weatherData[city];
           const isLoading = !!state.weatherLoading[city];
           const loadError = state.weatherErrors[city] || '';
-          const currentRain = weather?.currentRain;
           body.innerHTML = `
             <div class="p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
@@ -2212,7 +2211,7 @@
                   <div class="text-5xl" aria-hidden="true">${weather.icon}</div>
                   <p class="text-xl font-black">${escapeHtml(weather.condition)}</p>
                   <p class="text-sm font-bold">最高 ${weather.high ? `${escapeHtml(weather.high)}℃` : '—'} / 最低 ${weather.low ? `${escapeHtml(weather.low)}℃` : '—'}</p>
-                  <p class="text-[11px] opacity-90">風: ${escapeHtml(weather.wind)}${currentRain ? ` ・降水確率: ${escapeHtml(currentRain.probability)}` : ''}</p>
+                  <p class="text-[11px] opacity-90">風: ${escapeHtml(weather.wind)}</p>
                   <p class="text-[10px] opacity-80">発表 ${escapeHtml(formatJmaDateTime(weather.issuedAt))} ・${escapeHtml(weather.office)}</p>
                 </section>
                 ${loadError ? `<p class="text-[10px] text-amber-300" role="status">最新データを取得できず、前回取得分を表示中です。更新ボタンで再試行できます。</p>` : ''}
@@ -2224,22 +2223,11 @@
               `}
 
               <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                <button type="button" onclick="state.weatherTab='today'; renderAppBody('weather')" class="py-1.5 rounded-lg ${state.weatherTab==='today'?'bg-sky-500 text-slate-950':'text-slate-400'}">きょう・降水確率</button>
+                <button type="button" onclick="state.weatherTab='today'; renderAppBody('weather')" class="py-1.5 rounded-lg ${state.weatherTab==='today'?'bg-sky-500 text-slate-950':'text-slate-400'}">きょうの予報</button>
                 <button type="button" onclick="state.weatherTab='week'; renderAppBody('weather')" class="py-1.5 rounded-lg ${state.weatherTab==='week'?'bg-sky-500 text-slate-950':'text-slate-400'}">週間予報</button>
               </div>
 
               ${weather ? (state.weatherTab === 'today' ? `
-                <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-2">
-                  <p class="text-[11px] font-bold text-slate-200">時間帯別の降水確率（気象庁予報）</p>
-                  <div class="grid grid-cols-2 gap-1.5 text-center">
-                    ${weather.precipitation.map(slot => `
-                      <div class="bg-slate-900 rounded-xl py-2 px-1 border border-slate-800">
-                        <p class="text-[10px] text-slate-400">${escapeHtml(slot.label)}</p>
-                        <p class="text-base font-extrabold text-sky-200 mt-1">${escapeHtml(slot.probability)}</p>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
                 <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-2">
                   <p class="text-[11px] font-bold text-slate-200">日ごとの天気</p>
                   ${weather.daily.map(day => `
@@ -2258,7 +2246,7 @@
                     <div class="grid grid-cols-[3.5rem_1.5rem_1fr_auto] items-center gap-1.5 bg-slate-900 rounded-xl px-2.5 py-2 text-xs">
                       <span class="font-bold text-white">${escapeHtml(day.label)}<span class="block text-[9px] text-slate-500">${escapeHtml(day.date.slice(5).replace('-', '/'))}</span></span>
                       <span class="text-lg" aria-hidden="true">${day.icon}</span>
-                      <span class="text-[10px] text-slate-200">${escapeHtml(day.condition)}<span class="block text-sky-300">降水 ${escapeHtml(day.probability)}</span></span>
+                      <span class="text-[10px] text-slate-200">${escapeHtml(day.condition)}</span>
                       <span class="text-right font-mono"><strong class="text-rose-300">${day.high ? `${escapeHtml(day.high)}°` : '—'}</strong><br><span class="text-sky-300">${day.low ? `${escapeHtml(day.low)}°` : '—'}</span></span>
                     </div>
                   `).join('')}
