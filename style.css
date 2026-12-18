@@ -1,0 +1,272 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   1. ベース設定 & OS共通リセット
+   ========================================================================== */
+:root {
+  --os-bg-dark: #020617;
+  --os-bg-mid: #0f172a;
+  --os-accent: #38bdf8;
+  --os-accent-glow: rgba(56, 189, 248, 0.35);
+  --os-chassis-border: rgba(56, 189, 248, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at top, var(--os-bg-mid) 0%, var(--os-bg-dark) 100%);
+  color: #f8fafc;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 入力欄だけはテキスト選択・入力がしやすいように許可 */
+input,
+textarea,
+select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+/* ==========================================================================
+   2. スマートフォン筐体 & サイバー壁紙
+   ========================================================================== */
+.phone-chassis {
+  background: linear-gradient(165deg, #0b192c 0%, #071120 55%, #0c1f38 100%);
+  box-shadow:
+    0 25px 60px -15px rgba(0, 0, 0, 0.85),
+    0 0 0 2px var(--os-chassis-border),
+    inset 0 0 24px rgba(14, 165, 233, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.18);
+  position: relative;
+}
+
+/* 本体の側面にハードウェアボタン風の装飾を追加 */
+.phone-chassis::before,
+.phone-chassis::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.5), rgba(15, 23, 42, 0.9));
+  pointer-events: none;
+}
+
+/* 左側：音量ボタン風 */
+.phone-chassis::before {
+  left: -3px;
+  top: 130px;
+  height: 54px;
+  box-shadow: 0 66px 0 rgba(56, 189, 248, 0.35);
+}
+
+/* 右側：電源ボタン風 */
+.phone-chassis::after {
+  right: -3px;
+  top: 160px;
+  height: 64px;
+}
+
+.cyber-wallpaper {
+  background-color: #071324;
+  background-image:
+    radial-gradient(rgba(56, 189, 248, 0.22) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 80% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
+    linear-gradient(180deg, rgba(14, 116, 144, 0.22) 0%, rgba(2, 6, 23, 0.88) 100%);
+  background-size: 18px 18px, 100% 100%, 100% 100%;
+}
+
+/* ==========================================================================
+   3. ホーム画面アイコン & 操作フィードバック
+   ========================================================================== */
+.app-icon-tile {
+  border-radius: 22%;
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+}
+
+.app-icon-tile:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    0 12px 22px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(56, 189, 248, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.app-icon-tile:active {
+  transform: scale(0.92);
+}
+
+/* ==========================================================================
+   4. スクロールバー制御（縦・横）
+   ========================================================================== */
+.phone-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.phone-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.phone-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.phone-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+/* カテゴリタブなどの横スクロールバーをすっきりさせる */
+.overflow-x-auto {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   5. アニメーション（アプリ起動・トースト・心拍）
+   ========================================================================== */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.app-window-enter {
+  animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#os-toast:not(.hidden) {
+  animation: toastSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulseBeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.22);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+}
+
+.heartbeat-anim {
+  display: inline-block;
+  animation: pulseBeat 0.85s infinite;
+}
+
+/* ==========================================================================
+   6. 各アプリ専用スタイル（ゲーム・カメラ・音楽・Bookyomo）
+   ========================================================================== */
+/* レトロゲーム：プレイごとに低下するドット感をくっきり描画 */
+.pixelated-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 音楽ビジュアライザーのバー */
+#music-visualizer > div {
+  min-height: 4px;
+  border-radius: 3px 3px 0 0;
+  will-change: height;
+}
+
+/* 音楽プレイヤーの音量スライダー */
+input[type="range"] {
+  height: 5px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+/* カメラ・ムービーのキャンバス表示（.hidden時は上書きしない） */
+#sim-camera-canvas:not(.hidden),
+#real-camera-video:not(.hidden),
+#movie-theater-canvas:not(.hidden) {
+  display: block;
+}
+
+/* ==========================================================================
+   7. Tailwind補完クラス & レスポンシブ調整
+   ========================================================================== */
+/* HTML内で使用されている Tailwind 標準外の slate-750 を補完 */
+.hover\:bg-slate-750:hover {
+  background-color: #293548;
+}
+
+/* ストア説明文の2行省略表示を確実に効かせる */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 画面の縦幅が狭いノートPC・スマホ閲覧時の見切れ防止 */
+@media (max-height: 780px) {
+  .phone-chassis {
+    height: 88vh;
+    max-height: 740px;
+  }
+}
+
+@media (max-width: 420px) {
+  .phone-chassis {
+    border-radius: 34px;
+    padding: 8px;
+  }
+
+  .cyber-wallpaper {
+    border-radius: 26px;
+  }
+
+  .phone-chassis::before,
+  .phone-chassis::after {
+    display: none;
+  }
+}
