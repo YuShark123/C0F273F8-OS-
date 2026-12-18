@@ -33,7 +33,7 @@
         <span id="os-clock">12:00</span>
         <div class="w-16 h-4 bg-black rounded-full border border-slate-800"></div>
         <div class="flex items-center gap-1.5">
-          <span id="store-slot-badge" class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px]">追加 0/4</span>
+          <span id="store-slot-badge" class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px]" aria-live="polite">追加済み 0/4</span>
           <span>5G</span>
           <span class="inline-block w-4 h-2.5 border border-slate-300 rounded-[3px] p-[1px]">
             <span class="block w-full h-full bg-emerald-400 rounded-[1px]"></span>
@@ -58,7 +58,7 @@
           <div class="mb-4 rounded-2xl bg-slate-900/80 border border-sky-400/25 px-3.5 py-2.5 flex items-center justify-between">
             <div>
               <p class="text-[11px] font-bold text-sky-300">プリインストール済み：5アプリ</p>
-              <p id="home-slot-info" class="text-[10px] text-slate-300 mt-0.5">ストアからあと 4 個までアプリを追加できます</p>
+              <p id="home-slot-info" class="text-[11px] text-slate-200 mt-0.5" aria-live="polite">追加済み 0/4・残り4枠</p>
             </div>
             <button onclick="openApp('appstore')" class="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-[11px] shrink-0 shadow">
               + ストア
@@ -686,15 +686,15 @@
       const badge = document.getElementById('store-slot-badge');
       const info = document.getElementById('home-slot-info');
       if (badge) {
-        badge.textContent = `追加 ${extraCount}/${MAX_EXTRA_APPS}`;
+        badge.textContent = `追加済み ${extraCount}/${MAX_EXTRA_APPS}`;
         badge.className = extraCount >= MAX_EXTRA_APPS
           ? 'px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]'
           : 'px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px]';
       }
       if (info) {
         info.textContent = remain > 0
-          ? `ストアからあと ${remain} 個までアプリを追加できます`
-          : '追加枠（4/4）がいっぱいです（入替はストアから）';
+          ? `追加済み ${extraCount}/${MAX_EXTRA_APPS}・残り${remain}枠`
+           : `追加済み ${extraCount}/${MAX_EXTRA_APPS}・追加枠がいっぱいです`;
       }
     }
 
@@ -707,6 +707,7 @@
     }
 
     function resetOS() {
+      if (!window.confirm('初期状態に戻しますか？追加したアプリや現在の操作状態はリセットされます。')) return;
       cleanupBackgroundTasks();
       if (callTimerId) clearInterval(callTimerId);
       if (sbfTimerId) clearInterval(sbfTimerId);
@@ -727,7 +728,7 @@
         const app = APPS[appId];
         if (!app) return '';
         return `
-          <button onclick="openApp('${app.id}')" class="flex flex-col items-center group focus:outline-none">
+          <button type="button" onclick="openApp('${app.id}')" aria-label="${app.name}を開く" class="home-app-button flex flex-col items-center group">
             <div class="app-icon-tile w-16 h-16 overflow-hidden bg-slate-800">
               ${app.svg}
             </div>

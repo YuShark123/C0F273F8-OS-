@@ -270,3 +270,86 @@ input[type="range"] {
     display: none;
   }
 }
+/* ==========================================================================
+   8. 読みやすさ・レスポンシブ・キーボード操作の改善
+   ========================================================================== */
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #7dd3fc;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(2, 6, 23, 0.9);
+}
+
+.home-app-button {
+  min-width: 76px;
+  min-height: 88px;
+  padding: 4px 6px;
+  border-radius: 16px;
+}
+
+.home-app-button > span {
+  font-size: 12px;
+}
+
+#home-screen > div:last-child button {
+  min-height: 48px;
+}
+
+#home-screen > div:first-child > div:first-child p:first-child {
+  font-size: 12px;
+}
+
+@media (min-width: 900px) and (min-height: 620px) {
+  .phone-chassis {
+    width: min(440px, calc(100vw - 40px));
+    max-width: 440px;
+    height: min(820px, calc(100dvh - 132px));
+    max-height: calc(100dvh - 132px);
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    min-height: 100dvh;
+  }
+
+  .phone-chassis {
+    width: min(100%, 420px);
+    height: min(750px, calc(100dvh - 112px));
+    max-height: calc(100dvh - 112px);
+  }
+}
+
+@media (max-height: 560px) {
+  body {
+    justify-content: flex-start;
+  }
+
+  .phone-chassis {
+    height: calc(100dvh - 96px);
+    max-height: none;
+    min-height: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
