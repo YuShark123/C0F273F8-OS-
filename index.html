@@ -386,6 +386,8 @@
         savannaTab: 'all',
         savannaHistory: ['天気 宇都宮', 'スマートウォッチ'],
         savannaWikiResults: null,
+        savannaWikiError: '',
+        savannaSearchRequestId: 0,
         savannaLoading: false,
         savannaCalcResult: null,
         // カメラ・アルバム
@@ -931,12 +933,8 @@
          * 1. サバンナ (Savanna)
          * ----------------------------------------------------------------- */
         case 'savanna': {
-          const hasShopping = state.installedApps.includes('shopping');
           const q = state.savannaQuery || 'スマートウォッチ';
           const safeQ = escapeHtml(q);
-          const buyWarning = hasShopping
-            ? "showToast('購入できません', 'Savannaで検索した商品は直接購入できません。「ネットショッピング」アプリから購入してください。', 'error')"
-            : "showToast('購入できません', '「ネットショッピング」機能がないと、オンラインで商品を購入することはできません。', 'error')";
 
           const wikiDict = {
             'スマートウォッチ': '手首に装着するウェアラブル端末。心拍数や歩数の計測が可能。ヘルスケアアプリと連携するには別途購入が必要です。',
@@ -948,7 +946,7 @@
           const matchedKey = Object.keys(wikiDict).find(k => q.includes(k));
           const summaryText = matchedKey
             ? wikiDict[matchedKey]
-            : `「${safeQ}」に関するナレッジデータとWeb検索候補を表示しています。数式（例: 120*8）を入力すると電卓としても使えます。`;
+            : `「${safeQ}」に関するWikipedia記事候補を表示します。数式（例: 120*8）も計算できます。`;
 
           body.innerHTML = `
             <div class="p-4 space-y-3">
@@ -958,10 +956,10 @@
                   <span class="text-[10px] text-slate-400">履歴: ${state.savannaHistory.length}件</span>
                 </div>
                 <div class="flex gap-1.5">
-                  <input id="savanna-input" type="text" value="${safeQ}" placeholder="検索語や数式(150*3)..."
+                  <input id="savanna-input" type="search" aria-label="Wikipediaの記事を検索。数式も計算できます" autocomplete="off" value="${safeQ}" placeholder="検索語や数式 (150*3)..."
                     onkeydown="if(event.key==='Enter') runSavannaSearch()"
                     class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
-                  <button onclick="runSavannaSearch()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+                  <button type="button" onclick="runSavannaSearch()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
                     検索
                   </button>
                 </div>
@@ -978,7 +976,7 @@
               <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[10px] font-bold">
                 <button onclick="state.savannaTab='all'; renderAppBody('savanna')" class="py-1 rounded-lg ${state.savannaTab==='all'?'bg-sky-500 text-slate-950':'text-slate-400'}">すべて</button>
                 <button onclick="state.savannaTab='wiki'; renderAppBody('savanna')" class="py-1 rounded-lg ${state.savannaTab==='wiki'?'bg-sky-500 text-slate-950':'text-slate-400'}">百科事典</button>
-                <button onclick="state.savannaTab='shop'; renderAppBody('savanna')" class="py-1 rounded-lg ${state.savannaTab==='shop'?'bg-sky-500 text-slate-950':'text-slate-400'}">通販比較</button>
+                <button onclick="state.savannaTab='shop'; renderAppBody('savanna')" class="py-1 rounded-lg ${state.savannaTab==='shop'?'bg-sky-500 text-slate-950':'text-slate-400'}">商品情報</button>
                 <button onclick="state.savannaTab='history'; renderAppBody('savanna')" class="py-1 rounded-lg ${state.savannaTab==='history'?'bg-sky-500 text-slate-950':'text-slate-400'}">履歴</button>
               </div>
 
@@ -1013,32 +1011,27 @@
                   ${state.savannaTab !== 'shop' ? `
                     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-2">
                       <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-cyan-300">🌐 Wikipedia リアルタイム検索結果</span>
-                        ${state.savannaLoading ? '<span class="text-[10px] text-amber-300 animate-pulse">検索中...</span>' : ''}
+                        <span class="text-[11px] font-bold text-cyan-300">🌐 Wikipedia検索結果${state.savannaWikiResults ? `（${state.savannaWikiResults.length}件）` : ''}</span>
+                        ${state.savannaLoading ? '<span class="text-[11px] text-amber-300 animate-pulse" role="status">検索中...</span>' : ''}
                       </div>
                       ${state.savannaWikiResults && state.savannaWikiResults.length > 0 ? state.savannaWikiResults.map(item => `
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                          <p class="text-xs font-bold text-sky-300">${escapeHtml(item.title)}</p>
-                          <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(item.snippet)}...</p>
-                        </div>
+                        <article class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                          <a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(item.title).replace(/%20/g, '_')}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-sky-300 hover:text-sky-200 underline underline-offset-2">${escapeHtml(item.title)} ↗</a>
+                          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.snippet || '記事の概要はリンク先で確認できます。')}</p>
+                          <p class="text-[10px] text-slate-500">Wikipediaの記事を新しいタブで開きます</p>
+                        </article>
                       `).join('') : `
-                        <p class="text-[11px] text-slate-400">${state.savannaLoading ? '記事を取得しています...' : '検索ボタンを押すとWikipediaから最新解説を取得します。'}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed" role="status">${state.savannaLoading ? '記事を検索しています…' : state.savannaWikiError ? escapeHtml(state.savannaWikiError) : state.savannaCalcResult !== null ? '計算結果を表示しています。記事を検索するには言葉を入力してください。' : state.savannaWikiResults ? '一致する記事が見つかりませんでした。別の言葉で検索してください。' : '検索すると、Wikipediaの記事候補がここに表示されます。'}</p>
                       `}
                     </div>
                   ` : ''}
 
                   ${state.savannaTab !== 'wiki' ? `
-                    <div class="bg-slate-800/90 border border-amber-500/40 rounded-2xl p-3.5 space-y-2">
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-amber-300">🛒 検索ヒット商品：${safeQ}</span>
-                        <span class="text-xs font-extrabold text-white">¥4,800</span>
-                      </div>
-                      <p class="text-[10px] text-slate-400">※Savannaで検索した商品は直接購入できません</p>
-                      <button onclick="${buyWarning}"
-                        class="w-full py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-xs">
-                        この検索ページから購入する
-                      </button>
-                    </div>
+                    <section class="bg-slate-800/90 border border-amber-500/40 rounded-2xl p-3.5 space-y-2" aria-label="商品購入機能について">
+                      <span class="text-xs font-bold text-amber-300">商品情報について</span>
+                      <p class="text-xs text-slate-200 leading-relaxed">Savannaには商品検索・価格比較・カート・注文・決済の機能はありません。この画面からネットショッピングはできません。</p>
+                      <button type="button" onclick="openSavannaInfoSearch()" class="w-full min-h-11 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-100 font-bold text-xs">百科事典で関連情報を調べる</button>
+                    </section>
                   ` : ''}
                 </div>
               `}
@@ -2590,10 +2583,15 @@
     /* =========================================================================
      * 8. 個別アプリ操作ハンドラ関数群
      * ======================================================================= */
-    // --- サバンナ検索（Wikipedia API + 電卓） ---
+    // --- Savanna検索（Wikipedia記事検索 + 電卓） ---
     async function runSavannaSearch(overrideQuery) {
       const input = document.getElementById('savanna-input');
-      const q = (overrideQuery || (input ? input.value : '')).trim() || 'スマートウォッチ';
+      const q = String(overrideQuery ?? (input ? input.value : '')).trim();
+      if (!q) {
+        showToast('検索語を入力してください', '調べたい言葉を入力するか、おすすめキーワードを選んでください。', 'warn');
+        if (input) input.focus();
+        return;
+      }
       state.savannaQuery = q;
       if (!state.savannaHistory.includes(q)) {
         state.savannaHistory.unshift(q);
@@ -2611,29 +2609,48 @@
         } catch (e) {}
       }
 
-      state.savannaLoading = true;
+      const requestId = (state.savannaSearchRequestId || 0) + 1;
+      state.savannaSearchRequestId = requestId;
+      state.savannaWikiError = '';
       state.savannaWikiResults = null;
       SoundFX.tap();
+      if (state.savannaCalcResult !== null) {
+        state.savannaWikiResults = [];
+        state.savannaLoading = false;
+        renderAppBody('savanna');
+        return;
+      }
+      state.savannaLoading = true;
       renderAppBody('savanna');
 
       try {
-        const url = `https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&utf8=&format=json&origin=*`;
-        const res = await fetch(url);
+        const params = new URLSearchParams({
+          action: 'query', list: 'search', srsearch: q, srlimit: '5',
+          srprop: 'snippet|titlesnippet', utf8: '1', format: 'json', origin: '*'
+        });
+        const res = await fetch(`https://ja.wikipedia.org/w/api.php?${params.toString()}`, { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const hits = (data?.query?.search || []).map(item => ({
+        if (state.savannaSearchRequestId !== requestId) return;
+        state.savannaWikiResults = (data?.query?.search || []).map(item => ({
           title: item.title,
-          snippet: item.snippet.replace(/<[^>]+>/g, '')
+          snippet: new DOMParser().parseFromString(item.snippet || '', 'text/html').body.textContent || ''
         }));
-        state.savannaWikiResults = hits;
       } catch (e) {
-        state.savannaWikiResults = [{
-          title: `${q}（オフライン百科キャッシュ）`,
-          snippet: `「${q}」のローカル百科データです。インターネット接続時はWikipediaからリアルタイムに最新記事を取得します`
-        }];
+        if (state.savannaSearchRequestId !== requestId) return;
+        state.savannaWikiResults = [];
+        state.savannaWikiError = '検索結果を取得できませんでした。ネットワーク接続を確認して、もう一度お試しください。';
       } finally {
-        state.savannaLoading = false;
-        if (state.currentApp === 'savanna') renderAppBody('savanna');
+        if (state.savannaSearchRequestId === requestId) {
+          state.savannaLoading = false;
+          if (state.currentApp === 'savanna') renderAppBody('savanna');
+        }
       }
+    }
+
+    function openSavannaInfoSearch() {
+      state.savannaTab = 'wiki';
+      runSavannaSearch();
     }
 
     // --- カメラ＆アルバム ---
