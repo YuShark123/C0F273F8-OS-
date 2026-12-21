@@ -406,6 +406,7 @@
         isSimulatedCamera: false,
         selectedMediaId: null,
         albumFilter: 'all',
+        albumSort: 'newest',
         albumRotation: 0,
         slideshowActive: false,
         photos: [
@@ -418,6 +419,7 @@
         mailSearch: '',
         mailReplyTo: '',
         mailReplySubj: '',
+        mailDraft: { to: 'friend@example.com', subject: '週末の予定について', body: '今度の土曜日、空いていますか？' },
         inboxMails: [
           { id: 101, from: 'support@os-system.jp', subject: '初期設定完了のお知らせ', body: '5つの基本アプリがプリインストールされています。ストアからあと4つアプリを追加できます。\n困ったことがあればこのメール宛に返信してください。', time: '09:00', unread: true, starred: false },
           { id: 102, from: 'conv@store-guide.jp', subject: '【ご案内】コンビニ窓口について', body: 'movierの料金お支払いに関するお問い合わせは、通話アプリから「0120-555-888」へお電話ください。', time: '10:30', unread: false, starred: true }
@@ -457,6 +459,7 @@
         pcConnected: false,
         selectedPcTracks: ['m1', 'm2', 'm3', 'm4', 'm5'],
         downloadedTracks: [],
+        musicLibraryFilter: 'all',
         playingTrackIndex: -1,
         musicPaused: false,
         musicVolume: 0.7,
@@ -921,10 +924,9 @@
       const dailySeries = dailyReport?.timeSeries || [];
       const weeklySeries = weeklyReport?.timeSeries || [];
       const weatherArea = getJmaArea(dailySeries[0], location.area);
-      const rainArea = getJmaArea(dailySeries[1], location.area);
       const weeklyArea = getJmaArea(weeklySeries[0], location.weeklyArea);
       const weeklyTempArea = getJmaArea(weeklySeries[1], location.station);
-      if (!dailyReport || !weatherArea || !rainArea || !weeklyArea) {
+      if (!dailyReport || !weatherArea || !weeklyArea) {
         throw new Error('Unexpected JMA forecast structure');
       }
 
@@ -932,7 +934,6 @@
       const weeklyMin = weeklyTempArea?.tempsMin || [];
       const weeklyMax = weeklyTempArea?.tempsMax || [];
       const weeklyCodes = weeklyArea.weatherCodes || [];
-      const weeklyPops = weeklyArea.pops || [];
       const daily = (dailySeries[0]?.timeDefines || []).map((time, index) => {
         const condition = weatherArea.weathers?.[index] || getJmaWeatherLabel(weatherArea.weatherCodes?.[index]);
         const dateKey = getJmaDateKey(time);
@@ -948,19 +949,6 @@
         };
       });
 
-      const precipitation = (dailySeries[1]?.timeDefines || []).map((time, index) => ({
-        time,
-        label: `${formatJmaDate(time)} ${new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit' }).format(new Date(time)).replace(/時$/, '')}時〜`,
-        probability: rainArea.pops?.[index] === '' || rainArea.pops?.[index] == null ? '—' : `${rainArea.pops[index]}%`
-      }));
-      const now = Date.now();
-      const allPrecipitation = precipitation;
-      const futurePrecipitation = allPrecipitation.filter(slot => new Date(slot.time).getTime() >= now);
-      let currentRain = allPrecipitation[0] || null;
-      for (const slot of allPrecipitation) {
-        if (new Date(slot.time).getTime() <= now) currentRain = slot;
-      }
-
       const weekly = weeklyTimes.filter(time => getJmaDateKey(time) >= getJstDateKey()).map((time, index) => {
         const dateKey = getJmaDateKey(time);
         const shortForecast = daily.find(item => item.date === dateKey);
@@ -971,8 +959,7 @@
           condition: shortForecast?.condition || getJmaWeatherLabel(code),
           icon: getWeatherIcon(shortForecast?.condition || getJmaWeatherLabel(code)),
           high: weeklyMax[index] || '',
-          low: weeklyMin[index] || '',
-          probability: weeklyPops[index] === '' || weeklyPops[index] == null ? '—' : `${weeklyPops[index]}%`
+          low: weeklyMin[index] || ''
         };
       });
 
@@ -987,8 +974,6 @@
         low: todayWeekly?.low || today?.low || '',
         today,
         daily: daily.filter(item => item.date >= getJstDateKey()),
-        precipitation: futurePrecipitation,
-        currentRain,
         weekly,
         issuedAt: dailyReport.reportDatetime,
         weeklyIssuedAt: weeklyReport?.reportDatetime || dailyReport.reportDatetime,
@@ -1167,13 +1152,17 @@
 
               ${state.savannaTab === 'history' ? `
                 <div class="space-y-1.5">
-                  ${state.savannaHistory.map((h, i) => `
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-300">最近の検索</span>
+                    ${state.savannaHistory.length ? '<button type="button" onclick="clearSavannaHistory()" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] text-rose-300">履歴を消去</button>' : ''}
+                  </div>
+                  ${state.savannaHistory.length ? state.savannaHistory.map((h, i) => `
                     <button onclick="runSavannaSearch(state.savannaHistory[${i}])"
                       class="w-full text-left bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-sky-300 flex justify-between items-center">
                       <span>🕒 ${escapeHtml(h)}</span>
                       <span class="text-[10px] text-slate-400">再検索 ▶</span>
                     </button>
-                  `).join('')}
+                  `).join('') : '<p class="py-5 text-center text-xs text-slate-500">検索履歴はありません</p>'}
                 </div>
               ` : `
                 <div class="space-y-2.5">
@@ -1220,7 +1209,7 @@
          * ----------------------------------------------------------------- */
         case 'camera': {
           const hasAlbum = state.installedApps.includes('album');
-          const latestMedia = state.photos[0];
+          const latestMedia = hasAlbum ? state.photos[0] : null;
           const shutterInnerClass = state.isRecordingVideo
             ? 'w-6 h-6 rounded-md bg-rose-500'
             : (state.cameraMode === 'video' ? 'w-full h-full rounded-full bg-rose-500' : 'w-full h-full rounded-full bg-white');
@@ -1375,6 +1364,7 @@
             if (state.albumFilter === 'video') return p.type === 'video';
             return true;
           });
+          const orderedPhotos = state.albumSort === 'oldest' ? [...filtered].reverse() : filtered;
           const selectedMedia = state.selectedMediaId ? state.photos.find(p => p.id === state.selectedMediaId) : null;
 
           body.innerHTML = `
@@ -1388,6 +1378,14 @@
                 <button onclick="toggleSlideshow()" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${state.slideshowActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-300 border border-amber-400/40'}">
                   ${state.slideshowActive ? '⏹ 停止' : '▶ スライド'}
                 </button>
+              </div>
+
+              <div class="flex items-center justify-between px-1 text-[10px]">
+                <span class="text-slate-400">撮影順</span>
+                <div class="flex gap-1">
+                  <button onclick="state.albumSort='newest'; renderAppBody('album')" class="px-2 py-1 rounded-lg ${state.albumSort==='newest'?'bg-sky-500 text-slate-950':'bg-slate-800 text-slate-300'}">新しい順</button>
+                  <button onclick="state.albumSort='oldest'; renderAppBody('album')" class="px-2 py-1 rounded-lg ${state.albumSort==='oldest'?'bg-sky-500 text-slate-950':'bg-slate-800 text-slate-300'}">古い順</button>
+                </div>
               </div>
 
               ${selectedMedia ? `
@@ -1423,7 +1421,7 @@
               ` : ''}
 
               <div class="grid grid-cols-2 gap-3">
-                ${filtered.map(item => `
+                ${orderedPhotos.map(item => `
                   <div onclick="state.selectedMediaId=${item.id}; state.albumRotation=0; SoundFX.tap(); renderAppBody('album')"
                     class="cursor-pointer rounded-2xl overflow-hidden border ${state.selectedMediaId === item.id ? 'border-sky-400' : 'border-slate-700'} bg-slate-800 shadow group">
                     <div class="h-28 ${item.imageUrl ? 'bg-black' : `bg-gradient-to-br ${item.bg}`} flex items-center justify-center relative overflow-hidden">
@@ -1511,15 +1509,16 @@
                   <p class="text-xs font-bold text-white">新規メール作成</p>
                   <div class="flex flex-wrap gap-1">
                     ${['friend@example.com', 'shop@c0f-mall.jp', 'support@os-system.jp'].map(addr => `
-                      <button onclick="document.getElementById('mail-to').value='${addr}'" class="px-2 py-0.5 rounded bg-slate-900 text-[10px] text-sky-300 border border-slate-700">${addr}</button>
+                      <button onclick="state.mailDraft.to='${addr}'; document.getElementById('mail-to').value='${addr}'" class="px-2 py-0.5 rounded bg-slate-900 text-[10px] text-sky-300 border border-slate-700">${addr}</button>
                     `).join('')}
                   </div>
-                  <input id="mail-to" type="email" value="${escapeHtml(state.mailReplyTo || 'friend@example.com')}" placeholder="宛先メールアドレス"
+                  <input id="mail-to" type="email" value="${escapeHtml(state.mailDraft.to)}" oninput="state.mailDraft.to=this.value; state.mailReplyTo=this.value" placeholder="宛先メールアドレス"
                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                  <input id="mail-subj" type="text" value="${escapeHtml(state.mailReplySubj || '週末の予定について')}" placeholder="件名"
+                  <input id="mail-subj" type="text" value="${escapeHtml(state.mailDraft.subject)}" oninput="state.mailDraft.subject=this.value; state.mailReplySubj=this.value" placeholder="件名"
                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                  <textarea id="mail-body" rows="3" placeholder="本文を入力..."
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">今度の土曜日、空いていますか？</textarea>
+                  <textarea id="mail-body" rows="3" oninput="state.mailDraft.body=this.value" placeholder="本文を入力..."
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${escapeHtml(state.mailDraft.body)}</textarea>
+                  <p class="text-[10px] text-slate-500">入力内容はこのセッション中、自動で下書きとして保持されます。</p>
                   ${state.installedApps.includes('album') && state.photos.some(p => p.imageUrl) ? `
                     <label class="flex items-center gap-2 text-[11px] text-slate-300">
                       <input id="mail-attach-latest" type="checkbox" class="rounded">
@@ -1785,6 +1784,10 @@
          * ----------------------------------------------------------------- */
         case 'music': {
           const currentTrack = state.playingTrackIndex >= 0 ? state.downloadedTracks[state.playingTrackIndex] : null;
+          const isRadioTrack = track => !!track.radioText || String(track.genre || '').includes('ラジオ');
+          const visibleTracks = state.downloadedTracks
+            .map((track, index) => ({ track, index }))
+            .filter(({ track }) => state.musicLibraryFilter === 'all' || (state.musicLibraryFilter === 'radio' ? isRadioTrack(track) : !isRadioTrack(track)));
           body.innerHTML = `
             <div class="p-4 space-y-3">
               <div class="bg-rose-950/50 border border-rose-500/30 rounded-2xl p-3 space-y-2">
@@ -1801,9 +1804,10 @@
                   </button>
                 </div>
                 <label class="block w-full text-center py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-rose-400/40 text-[11px] font-bold text-rose-200 cursor-pointer">
-                  📂 パソコンのMP3/WAVファイルを直接読み込む
-                  <input type="file" accept=".mp3,.wav,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/vnd.wave,audio/wave" multiple onchange="importLocalAudioFromPC(this.files)" class="hidden" />
+                  📂 パソコンの音声ファイルを直接読み込む
+                  <input type="file" accept="audio/*" multiple onchange="importLocalAudioFromPC(this.files)" class="hidden" />
                 </label>
+                <p class="text-[10px] text-slate-500">拡張子は限定していません。再生可能な形式は端末・ブラウザにより異なります。</p>
               </div>
 
               ${currentTrack ? `
@@ -1833,12 +1837,17 @@
               ` : ''}
 
               <div class="space-y-2">
-                <p class="text-xs font-bold text-slate-300">マイライブラリ (${state.downloadedTracks.length}曲)</p>
-                ${state.downloadedTracks.length === 0 ? `
-                  <div class="text-center py-7 bg-slate-800/60 rounded-2xl border border-slate-700 text-xs text-slate-400">
-                    曲がありません。パソコンと接続して転送または音声ファイルを取り込んでください。
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-bold text-slate-300">マイライブラリ (${visibleTracks.length}/${state.downloadedTracks.length}件)</p>
+                  <div class="flex gap-1 text-[10px]">
+                    ${[['all','すべて'],['music','音楽'],['radio','ラジオ']].map(([id,label]) => `<button onclick="state.musicLibraryFilter='${id}'; renderAppBody('music')" class="px-2 py-1 rounded-lg ${state.musicLibraryFilter===id?'bg-rose-500 text-white':'bg-slate-800 text-slate-300'}">${label}</button>`).join('')}
                   </div>
-                ` : state.downloadedTracks.map((t, idx) => `
+                </div>
+                ${visibleTracks.length === 0 ? `
+                  <div class="text-center py-7 bg-slate-800/60 rounded-2xl border border-slate-700 text-xs text-slate-400">
+                    ${state.downloadedTracks.length ? 'この絞り込みに該当する項目はありません。' : '曲がありません。パソコンと接続して転送または音声ファイルを取り込んでください。'}
+                  </div>
+                ` : visibleTracks.map(({track: t, index: idx}) => `
                   <div onclick="playMusicTrack(${idx})" class="cursor-pointer bg-slate-800 border ${state.playingTrackIndex === idx ? 'border-rose-400' : 'border-slate-700'} rounded-2xl p-3 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                       <p class="text-xs font-bold text-white truncate">${escapeHtml(t.title)}</p>
@@ -2078,15 +2087,14 @@
           const hasWeather = state.installedApps.includes('weather');
           const weatherInfo = state.weatherData[state.weatherCity] || null;
           if (hasWeather && !weatherInfo && !state.weatherLoading[state.weatherCity] && !state.weatherErrors[state.weatherCity]) loadJmaForecast(state.weatherCity);
-          const currentRainText = weatherInfo?.currentRain?.probability || '';
-          const currentRainValue = Number.parseInt(currentRainText, 10);
-          const laundryAdvice = !Number.isFinite(currentRainValue)
+          const forecastCondition = String(weatherInfo?.condition || '');
+          const laundryAdvice = !forecastCondition
             ? '天候予報を確認できないため、洗濯の判断は控えてください。'
-            : currentRainValue >= 50
-              ? '雨の可能性が高そうです。室内干しがおすすめです。'
-              : currentRainValue >= 30
-                ? '天候の変化に注意し、取り込みやすい時間に外干ししてください。'
-                : '予報では雨の可能性は低めです。外干ししやすそうです。';
+            : /雨|雪|みぞれ|雷/.test(forecastCondition)
+              ? '気象庁の天気概況に雨・雪などが含まれています。室内干しを検討してください。'
+              : /晴|曇|くもり/.test(forecastCondition)
+                ? '気象庁の天気概況に雨・雪の記載はありません。外干ししやすそうですが、干す前に最新予報を確認してください。'
+                : '予報の天気概況を判定できないため、洗濯の判断は控えてください。';
           const catTips = SBF_TIPS.filter(t => state.sbfCategory === 'すべて' || t.cat === state.sbfCategory);
           const currentTip = catTips[state.sbfTipIndex % catTips.length] || SBF_TIPS[0];
           const mm = String(Math.floor(state.sbfTimerSeconds / 60)).padStart(2, '0');
@@ -2153,6 +2161,7 @@
                   <div class="bg-emerald-950/60 border border-emerald-400/40 rounded-xl p-3 text-xs text-emerald-200 space-y-1">
                     <p class="font-bold">✓ 気象庁予報と連携中（${state.weatherCity}: ${escapeHtml(weatherInfo.condition)}）</p>
                     <p>診断結果：<strong>${escapeHtml(laundryAdvice)}</strong></p>
+                    <p class="text-[10px] text-slate-400">天気概況のみを使った目安です。降水確率は表示・判断に使用しません。</p>
                     <p class="text-[10px] text-slate-400">風: ${escapeHtml(weatherInfo.wind)} ・発表 ${escapeHtml(formatJmaDateTime(weatherInfo.issuedAt))}</p>
                   </div>
                 ` : `
@@ -2363,6 +2372,8 @@
          * ----------------------------------------------------------------- */
         case 'healthcare': {
           const pts = state.bodyTemps.slice(-5);
+          const medsTaken = state.medReminders.filter(m => m.taken).length;
+          const medsUnconfirmed = state.medReminders.length - medsTaken;
           const svgPoints = pts.map((p, i) => {
             const x = 25 + i * 62;
             const y = Math.max(10, Math.min(70, 70 - (p.val - 35.8) * 42));
@@ -2376,7 +2387,7 @@
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-extrabold text-white">⌚ スマートウォッチ連携</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${state.smartwatchOwned ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'}">
-                    ${state.smartwatchOwned ? '接続済み' : '別途購入が必要'}
+                    ${state.smartwatchOwned ? '連携表示中' : '端末は別途必要'}
                   </span>
                 </div>
                 ${state.smartwatchOwned ? `
@@ -2396,21 +2407,23 @@
                       <span class="text-xl">👟</span>
                     </div>
                   </div>
+                  <p class="text-[10px] text-slate-400">※心拍数・歩数はシミュレーション表示で、実機センサーとは連動しません。</p>
                   <button onclick="state.workoutActive=!state.workoutActive; SoundFX.tap(); renderAppBody('healthcare')"
                     class="w-full py-1.5 rounded-xl font-bold text-xs ${state.workoutActive ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}">
                     ${state.workoutActive ? '🏃 ワークアウト計測中（タップで終了）' : '🏃 ウォーキング計測を開始'}
                   </button>
                 ` : `
-                  <p class="text-[11px] text-slate-200">スマートウォッチは別途購入する必要があります。</p>
-                  <button onclick="state.smartwatchOwned=true; showToast('スマートウォッチ購入完了', '別途購入してヘルスケアと連携しました！', 'success'); renderAppBody('healthcare')"
+                  <p class="text-[11px] text-slate-200">スマートウォッチは別途入手してください。このアプリから端末を購入する機能はありません。</p>
+                  <button onclick="linkOwnedSmartwatch()"
                     class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
-                    スマートウォッチを別途購入する
+                    所有済み端末の連携表示を有効にする
                   </button>
                 `}
               </div>
 
               <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-2">
                 <p class="text-xs font-bold text-white">💊 服薬リマインダー</p>
+                <p class="text-[10px] text-slate-400">登録 ${state.medReminders.length}件 ・ 服薬済み ${medsTaken}件 ・ 未確認 ${medsUnconfirmed}件</p>
                 <div class="flex gap-1.5">
                   <input id="med-name-input" type="text" placeholder="薬の名前" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white" />
                   <input id="med-time-input" type="time" value="12:30" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-white" />
@@ -2794,6 +2807,13 @@
       runSavannaSearch();
     }
 
+    function clearSavannaHistory() {
+      if (!state.savannaHistory.length) return;
+      if (!window.confirm('Savannaの検索履歴をすべて消去しますか？')) return;
+      state.savannaHistory = [];
+      renderAppBody('savanna');
+    }
+
     // --- カメラ＆アルバム ---
     async function startRealCamera() {
       const videoEl = document.getElementById('real-camera-video');
@@ -3153,8 +3173,11 @@
     function replyToMail(id) {
       const m = state.inboxMails.find(x => x.id === id);
       if (!m) return;
-      state.mailReplyTo = m.from;
-      state.mailReplySubj = m.subject.startsWith('Re:') ? m.subject : `Re: ${m.subject}`;
+      state.mailDraft.to = m.from;
+      state.mailDraft.subject = m.subject.startsWith('Re:') ? m.subject : `Re: ${m.subject}`;
+      state.mailDraft.body = '';
+      state.mailReplyTo = state.mailDraft.to;
+      state.mailReplySubj = state.mailDraft.subject;
       state.mailFolder = 'compose';
       state.selectedMailId = null;
       renderAppBody('mail');
@@ -3180,6 +3203,7 @@
       });
       state.mailReplyTo = '';
       state.mailReplySubj = '';
+      state.mailDraft = { to: '', subject: '', body: '' };
       state.mailFolder = 'sent';
       showToast('メールを送信しました', '送信完了しました。（受信者が読んだかどうかは確認できません）', 'success');
       renderAppBody('mail');
@@ -3378,14 +3402,11 @@
         return;
       }
       if (!fileList || fileList.length === 0) return;
-      const supportedMimeTypes = new Set(['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/vnd.wave', 'audio/wave']);
       const files = Array.from(fileList);
-      const supportedFiles = files.filter(file =>
-        /\.(?:mp3|wav)$/i.test(file.name) || supportedMimeTypes.has(String(file.type || '').toLowerCase())
-      );
+      const supportedFiles = files.filter(file => String(file.type || '').toLowerCase().startsWith('audio/'));
       const rejectedCount = files.length - supportedFiles.length;
       if (supportedFiles.length === 0) {
-        showToast('形式に対応していません', 'MP3/WAV形式の音声ファイルを選択してください。', 'error');
+        showToast('音声形式を認識できません', '端末が音声ファイルとして認識する形式を選択してください。再生可能な形式はブラウザにより異なります。', 'error');
         return;
       }
       let count = 0;
@@ -3401,7 +3422,7 @@
         count++;
       });
       const message = rejectedCount
-        ? `${count}件を追加し、非対応形式の${rejectedCount}件は読み込みませんでした。MP3/WAVのみ対応しています。`
+        ? `${count}件を追加し、音声形式として認識されない${rejectedCount}件は読み込みませんでした。`
         : `${count}件のPC音声ファイルをライブラリに追加しました。`;
       showToast(rejectedCount ? '対応形式のみ取り込みました' : '音声ファイルを取り込みました', message, rejectedCount ? 'info' : 'success');
       renderAppBody('music');
@@ -3715,6 +3736,14 @@
     }
 
     // --- ヘルスケア ---
+    function linkOwnedSmartwatch() {
+      const confirmed = window.confirm('スマートウォッチを別途入手済みですか？この画面の数値は実機と連動しないシミュレーションです。');
+      if (!confirmed) return;
+      state.smartwatchOwned = true;
+      showToast('連携表示を有効化しました', '数値はシミュレーション表示です。', 'info');
+      renderAppBody('healthcare');
+    }
+
     function addMedReminder() {
       const nameEl = document.getElementById('med-name-input');
       const timeEl = document.getElementById('med-time-input');
